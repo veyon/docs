@@ -814,7 +814,7 @@ Path variables have to be supplied in the format ``%VARIABLE%`` on all platforms
 
 .. describe:: %TEMP%
 
-    This variable is expanded to the user-specific directory for temporary files, e.g. :file:`...\\User\\AppData\\Local\\Temp` on Windows or :file:`/tmp` (or any path specified in the :envvar:`$TMPDIR` environment variable) on Linux. Processes running with system privileges (Veyon Service, Veyon Server and all sub processes) use :file:`C:\\Windows\\Temp` on Windows and :file:`/tmp` on Linux.
+    This variable is expanded to the user-specific directory for temporary files, e.g. :file:`...\\User\\AppData\\Local\\Temp` on Windows or :file:`/tmp` (or any path specified in the :envvar:`$TMPDIR` environment variable) on Linux. Processes running with system privileges (Veyon Service, Veyon Server and the feature workers started by it) use :file:`C:\\Windows\\SystemTemp` on Windows 11 and Windows Server 2022 or newer (and on Windows 10 and Windows Server 2016 with updates from March 2025 on), :file:`C:\\Windows\\Temp` on older Windows versions and :file:`/tmp` on Linux. Feature workers running in the user session use the directory of the logged on user.
 
 .. describe:: %VIDEOS%
 
