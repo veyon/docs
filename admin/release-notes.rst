@@ -19,6 +19,109 @@ If not using the second method in an automated manner on all computers, the upgr
 
 If configuration keys are renamed, the old keys are always kept for compatibility reasons allowing to switch back to a previous version more easily. There'll be a clean up mechanism in a future release which will remove all legacy configuration keys.
 
+Veyon 4.11
+----------
+
+Overview
+++++++++
+
+Veyon 4.11 adds support for Wayland sessions on Linux through the new PipeWire VNC server plugin. Besides that, the 4.11 series contains numerous improvements for Veyon Master and the file transfer feature as well as extensive security hardening. The most notable changes up to Veyon 4.11.6 are:
+
+* Linux
+    - Wayland sessions are supported through the new VNC server plugin :guilabel:`Wayland VNC server (PipeWire/XDG Desktop Portal)` (4.11.0). Veyon Server automatically uses the VNC server plugin matching the session type (x11vnc for X11 sessions, PipeWire for Wayland sessions). The user's approval for sharing the screen can optionally be remembered across restarts (4.11.4). On KDE Plasma 6.3 or newer the approval can be granted in advance with the script ``/usr/share/veyon/veyon-preauth-kde.sh``.
+    - Input devices can be blocked in Wayland sessions as well (4.11.0).
+    - The authentication of users (logon authentication) no longer uses a setuid helper program. Instead Veyon Server sends the request to Veyon Service via D-Bus, which passes it to the D-Bus-activated systemd service ``veyon-auth-helper.service`` (4.11.5). Since Veyon 4.11.6 authentication requests are limited per calling user.
+* Master
+    - The new :guilabel:`Visibility mode` setting (:guilabel:`Normal`, :guilabel:`Blurred`, :guilabel:`Hidden`) controls how the computer thumbnails are displayed (4.11.3).
+    - The new :guilabel:`Grid sizing mode` setting allows choosing between full-length labels and maximized thumbnails with truncated labels (4.11.4).
+    - The new display label :guilabel:`Computer and user name` is available (4.11.5).
+    - The identity entered by a user in a guest session is cached by Veyon Server until the session ends or the server is restarted. The new action :guilabel:`Identify users` asks users in guest sessions to identify themselves again (4.11.5).
+* File transfer
+    - Source and destination directories can be chosen at runtime in the file transfer and file collect dialogs (4.11.0). The new option :guilabel:`Allow master to choose the destination directory` allows disabling this for distributed files (4.11.5).
+    - The file collect dialog offers options for handling subfolders (4.11.0). Files that could not be collected are listed together with the reason (4.11.5).
+* Service and server
+    - The number of simultaneous server connections can be limited with the new setting :guilabel:`Maximum simultaneous server connections` (4.11.1).
+    - The synchronization of demo clients has been reworked and the default framebuffer update interval of the demo server has been reduced to 50 ms (4.11.1).
+* Text messages
+    - An optional custom title can be entered for text messages (4.11.1).
+    - Rich text is sanitized before it is displayed: only allowed tags, only http(s) and mailto links and a limited length are accepted (4.11.6).
+* LDAP
+    - User groups can be queried from an attribute of the user object (:guilabel:`Query user groups from user attribute`, 4.11.4).
+* Windows
+    - Newly created or imported private key files are protected by an access control list (ACL) (4.11.5). See the upgrade notes below.
+    - A low-level keyboard hook is used if the Interception driver is not available (4.11.5).
+    - The installer no longer blocks silent installations with message boxes and returns exit code 1 if importing the configuration via ``/ApplyConfig`` failed and 740 if it is run without administrator privileges (4.11.6).
+* WebAPI
+    - The WebAPI server does not start any longer if HTTPS is enabled but the TLS setup fails (4.11.1).
+    - Credentials, session tokens and sensitive feature arguments are no longer written to log files (4.11.5).
+    - The new command ``veyon-cli webapi help`` has been added (4.11.5).
+    - HTTPS with Qt 6.8 or newer has been fixed. TLS 1.3 is enforced and the full certificate chain is loaded (4.11.6).
+* Configurator
+    - The configuration can be applied with :kbd:`Ctrl+S` (4.11.5).
+* Security
+    - The VNC and Veyon protocol handling has been hardened, e.g. through size limits for authentication messages.
+    - Feature workers have to authenticate when connecting to Veyon Server.
+    - The internal VNC servers only listen at localhost.
+    - Path traversal in file transfers and unsafe truncation of files via symbolic links or reparse points are prevented (4.11.5).
+
+Structural changes
+++++++++++++++++++
+
+The following components have been added on Linux:
+
+* The PipeWire VNC server plugin uses the application ID ``io.veyon.veyon-server`` with the XDG Desktop Portal. For this purpose the files ``io.veyon.veyon-server.desktop`` and the D-Bus service file ``io.veyon.veyon-server.service`` are installed.
+* The setuid helper program ``veyon-input-helper`` blocks input devices in Wayland sessions.
+* Since Veyon 4.11.5 Veyon Service owns the D-Bus system bus name ``io.veyon.veyon-service`` (interface ``io.veyon.VeyonService``) and the authentication helper ``veyon-auth-helper`` is started via the D-Bus name ``io.veyon.AuthHelper`` and the systemd service ``veyon-auth-helper.service``. ``veyon-auth-helper`` is no longer a setuid program. The corresponding D-Bus policy files are installed to ``/usr/share/dbus-1/system.d``.
+
+When upgrading to Veyon 4.11, please note:
+
+* Since Veyon 4.11.5 plugins and add-ons are only loaded if they have been built for exactly the same Veyon version (major, minor and patch version). Otherwise the message "plugin … is incompatible with this Veyon version and was not loaded" is logged. Therefore always upgrade add-ons together with Veyon.
+* Since Veyon 4.11.5 private key files created or imported on Windows can only be read by the user who created or imported them and by administrators. Set an access group for the private key (e.g. via ``veyon-cli authkeys setaccessgroup``) so that the teachers can use it.
+* Since Veyon 4.11.1 all configuration migration steps are executed when upgrading across several minor versions. Previously only the first step was executed.
+
+Configuration changes
++++++++++++++++++++++
+
+No configuration keys have been renamed in Veyon 4.11. The following configuration keys have been added:
+
+.. list-table::
+  :widths: auto
+  :header-rows: 1
+
+  * - Key
+    - Default
+    - Since
+
+  * - ``Service/ServerConnectionLimit``
+    - ``128``
+    - 4.11.1
+
+  * - ``Master/ComputerMonitoringVisibilityMode``
+    - ``Normal``
+    - 4.11.3
+
+  * - ``Master/ComputerMonitoringGridSizingMode``
+    - ``FullLengthLabels``
+    - 4.11.4
+
+  * - ``PipeWireVnc/PersistRestoreToken``
+    - ``false``
+    - 4.11.4
+
+  * - ``LDAP/QueryUserGroupsFromUserAttribute``
+    - ``false``
+    - 4.11.4
+
+  * - ``LDAP/UserGroupsAttribute``
+    - (empty)
+    - 4.11.4
+
+  * - ``FileTransfer/AllowCustomDestinationDirectory``
+    - ``true``
+    - 4.11.5
+
+The default value of ``Demo/FramebufferUpdateInterval`` has been changed from 100 to 50 ms in Veyon 4.11.1.
+
 Veyon 4.10
 ----------
 
@@ -35,7 +138,29 @@ There are no structural changes in Veyon 4.10.
 Configuration changes
 +++++++++++++++++++++
 
-No configuration keys have been changed or renamed in Veyon 4.10.
+Two configuration keys have been renamed in Veyon 4.10. Their values are not migrated, so the corresponding settings have to be checked after upgrading.
+
+.. list-table::
+  :widths: auto
+  :header-rows: 1
+
+  * - Old name
+    - New name
+
+  * - ``Windows/InterferingWindowHandling``
+    - ``Windows/InterferingWindowsHandling``
+
+  * - ``FileTransfer/CollectedFilesGroupingAttibute``
+    - ``FileTransfer/CollectedFilesGroupingAttibute1``
+
+The key for the handling of interfering windows has been renamed on purpose (also in Veyon 4.9.8), so that this handling is disabled after upgrading. Its default value is now ``None``. The grouping attribute for collected files has been renamed in Veyon 4.10.1, when the keys ``FileTransfer/CollectedFilesGroupingAttibute2`` and ``FileTransfer/CollectedFilesGroupingAttibute3`` (default ``None``) were added.
+
+The following configuration keys have been added:
+
+* ``FileTransfer/CollectedFilesDestinationDirectory``, ``FileTransfer/CollectedFilesGroupingMode``, ``FileTransfer/CollectingMode``, ``FileTransfer/CollectionDirectory``, ``FileTransfer/CollectFilesRecursively``, ``FileTransfer/FilesToCollectSourceDirectory`` and ``FileTransfer/FilesToExcludeFromCollecting`` for collecting files
+* ``Master/GuestUserProperty`` and ``Master/GuestUserValue`` (default ``Guest``) for identifying users in guest sessions, ``Master/GuestUserIdentityExtensionType`` and ``Master/GuestUserIdentityExtensionValue`` for extending their identities with a prefix or suffix (4.10.4)
+* ``Linux/UserLoginInputStartDelay``, ``Linux/UserLoginControlKeyPressInterval`` and ``Linux/UserLoginTextInputKeyPressInterval`` for the user login feature on Linux
+* ``Windows/DisableTouchDevicesForScreenLock`` (default ``true``), ``Windows/DisableKeyboardDevicesForScreenLock`` and ``Windows/DisableMouseDevicesForScreenLock`` (default ``false``) for disabling input devices during the screen lock (4.10.3)
 
 Veyon 4.9
 ---------

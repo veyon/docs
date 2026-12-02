@@ -38,6 +38,12 @@ How can an existing VNC server be used in conjunction with Veyon?
 In some environments a VNC server is already installed (e. g. UltraVNC) or is provided by the system (e. g. VNC-based access to virtual desktops in VDI environments). This may result in degraded performance or conflicts with the Veyon-internal VNC server. In such cases it is recommended to configure Veyon to use the existing (external) VNC server instead of starting the internal VNC server. The configuration is done through the Veyon Configurator on the configuration page :ref:`RefService` in section :ref:`RefVNCServer`.
 
 
+Does Veyon support Wayland on Linux?
+------------------------------------
+
+Starting with Veyon 4.11.0 Wayland sessions are supported through the VNC server plugin :guilabel:`Wayland VNC server (PipeWire/XDG Desktop Portal)`. The screen sharing has to be approved in the user session on first use. Details can be found in section :ref:`PlatformWayland`.
+
+
 Can I import/use an existing or generated file with location and computer information?
 --------------------------------------------------------------------------------------
 
@@ -47,7 +53,7 @@ As of Veyon 4.1, there is a new :ref:`module for the command line interface <CLI
 How can I view or control all monitors of a remote computer?
 ------------------------------------------------------------
 
-On Windows by default only the primary monitor of a computer is accessible with Veyon. You can however change this behaviour in the :ref:`RefVNCServer` configuration. Select the VNC server plugin :guilabel:`Builtin VNC server` and enable the option :guilabel:`Enable multi monitor support`.
+On Windows all monitors of a computer are accessible with Veyon by default. If only the primary monitor is displayed, check the :ref:`RefVNCServer` configuration. Select the VNC server plugin :guilabel:`Builtin VNC server (UltraVNC)` and make sure the option :guilabel:`Enable multi monitor support` is enabled. On Linux with Wayland currently only a single monitor can be accessed (see :ref:`PlatformWayland`).
 
 
 How can I import or export the selection of displayed computers?

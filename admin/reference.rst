@@ -29,6 +29,13 @@ Style
 
     **Default:** *Fusion*
 
+.. index:: Color scheme, Dark mode
+
+Color scheme
+    This setting allows choosing between a light and a dark color scheme for the graphical user interfaces. With :guilabel:`System` the color scheme of the operating system or desktop environment is used.
+
+    **Default:** *System*
+
 .. _RefAuthentication:
 
 Authentication
@@ -103,6 +110,8 @@ Veyon can log various kinds of messages to component-specific log files or the l
 Log file directory
     You can use this setting to specify which directory the log files will be written in. It's strongly recommended to use path variables here. All information on supported variables can be found in section :ref:`RefPathVariables`.
 
+    With the default setting, the Veyon Service and the Veyon Server run with system privileges on Windows and therefore write their log files to :file:`C:\\Windows\\SystemTemp` on Windows 11 and Windows Server 2022 or newer (and on Windows 10 and Windows Server 2016 with updates from March 2025 on) or to :file:`C:\\Windows\\Temp` on older Windows versions. Programs running in the user session (Veyon Master, Veyon Configurator, command line tools and feature workers in the user session) write their log files to the temporary directory of the logged on user.
+
     **Default:** *%TEMP%*
 
 .. _RefLogLevel:
@@ -111,6 +120,8 @@ Log file directory
 
 Log level
     The log level defines the minimum severity for which log messages are written. When analyzing program failures it may be useful to set the log level to :guilabel:`Debug messages and everything else`. This will generate a huge amount of log data and is not recommended for production environments. The default log level *Warnings and errors* or higher should be used instead.
+
+    The available log levels are :guilabel:`Nothing`, :guilabel:`Only critical messages`, :guilabel:`Errors and critical messages`, :guilabel:`Warnings and errors`, :guilabel:`Information, warnings and errors` and :guilabel:`Debug messages and everything else`.
 
     **Default:** *Warnings and errors*
 
@@ -183,10 +194,22 @@ Autostart
 
     **Default:** *enabled*
 
+.. index:: Connection limit, Server connection limit
+
+Maximum simultaneous server connections
+    Starting with Veyon 4.11.1 the number of simultaneous connections to a Veyon Server instance is limited to protect the server against resource exhaustion. If the limit is reached, further connections are rejected and the message ``rejecting connection from <IP> because the connection limit of <N> has been reached`` is logged. Increase the value if many Veyon Master instances or add-ons access the same computer at the same time. This setting is only visible in advanced view mode.
+
+    **Default:** *128*
+
 
 .. _RefSessions:
 
 .. index:: Sessions, Session settings, Terminal server, Remote desktop server, RDP, Local session mode, Active session mode, Multi session mode
+
+Session mode
+++++++++++++
+
+The three session modes are mutually exclusive.
 
 Local session mode (single server instance for primary local session)
     Choose this option for single-user scenarios, i.e. each user is working locally on a dedicated computer. In this mode the Veyon Service will always start exactly one server instance for the primary session of the computer, e.g. the console session on Windows.
@@ -200,7 +223,7 @@ Active session mode (single server instance for active local or remote session)
 
 .. _RefMultiSessionMode:
 
-Multi session mode (for terminal and remote desktop servers)
+Multi session mode (distinct server instance for each local and remote desktop session)
     Enabling this option makes the Veyon Service launch a Veyon Server process for every user session on a computer. This includes both local and remote (RDP) sessions. Typically this is required to support terminal/remote desktop server scenarios. The server instances listen on individual network port numbers based on the :ref:`Veyon server port number <RefVeyonServerPort>` and the session ID. To access a session other than the default session, the corresponding port number has to be appended to the hostname in the :ref:`ConfLocationsAndComputers` configuration page. You can use e.g. ``myhost.example.org:11101`` to access the first RDP session on a computer. Alternatively consider using the `NetworkDiscovery add-on <https://veyon.io/addons/#networkdiscovery>`_ which scans computers for sessions and makes them available in Veyon Master automatically.
 
     **Default:** *disabled*
@@ -279,9 +302,11 @@ VNC server
 Plugin
     By default Veyon uses an internal platform-specific VNC server implementation to provide the screen data of a computer. In some cases, however, it may be desirable to use a plugin with a different implementation. If a separate VNC server is already running on the computer, this server instance can be used instead of the internal VNC server by choosing the plugin :guilabel:`External VNC server`. In this case the password and network port of the installed VNC server have to be supplied.
 
+    On Windows the builtin VNC server is :guilabel:`Builtin VNC server (UltraVNC)`. On Linux :guilabel:`Builtin VNC server (x11vnc)` is used for X11 sessions and, starting with Veyon 4.11, :guilabel:`Wayland VNC server (PipeWire/XDG Desktop Portal)` for Wayland sessions. The Veyon Server only uses plugins which support the type of the current session. If the configured plugin does not support it, a suitable default plugin is used instead. The settings of the selected plugin are displayed below the plugin selection.
+
     **Default:** *Builtin VNC server*
 
-.. hint:: Platform-specific information on how to configure the individual internal VNC server can be found in chapter :ref:`PlatformNotes`.
+.. hint:: Platform-specific information on how to configure the individual internal VNC server can be found in chapter :ref:`PlatformNotes` (sections :ref:`PlatformWindows` and :ref:`PlatformLinux`).
 
 .. index:: Session metadata, User session
 
@@ -300,7 +325,7 @@ Content
 Environment variable name
     Specify the name of the environment variable whose value should be provided as session metadata. Make sure to set :guilabel:`Content` to :guilabel:`Value of an environment variable`.
 
-Registry key
+Registry key name
     Specify the full name of a registry key (such as ``HKEY_CURRENT_USER\Software\Example\Value``) whose value should be provided as session metadata. Make sure to set :guilabel:`Content` to :guilabel:`Value of a registry key`.
 
 .. _RefMaster:
@@ -341,35 +366,65 @@ Configuration templates
     **Default:** *%GLOBALAPPDATA%/Config/Templates*
 
 
-.. index:: User interface
+.. index:: User interface, Monitoring view
 
-**User interface**
+**Monitoring view**
 
-.. index:: Image quality
+.. index:: Thumbnail update interval, Refresh rate
 
-Image quality in monitoring mode
-    Starting with Veyon 4.8 the quality of the image data transferred between client and master computers in monitoring mode can be configured such that it meets the possible network bandwidth constraints. While *Highest* uses lossless image encodings (default before Veyon 4.8), *Lowest* uses JPEG encoding which results in significantly reduced bandwidth usage but also clearly visible image artifacts.
-
-    **Default:** *Medium*
-
-Remote access image quality
-   Like the image quality in monitoring mode, the image quality in remote access windows can be adjusted to limit bandwidth usage if necessary.
-
-    **Default:** *Highest*
-
-.. index:: Thumbnail update interval
-
-Thumbnail update interval
+Refresh rate
     This setting determines the time interval in which the computer thumbnails in Veyon Master are updated. The shorter the interval, the higher the processor load on the master machine and the overall network load.
 
     **Default:** *1000 ms*
 
+.. index:: Image quality
+
+Image quality
+    Starting with Veyon 4.8 the quality of the image data transferred between client and master computers in monitoring mode can be configured such that it meets the possible network bandwidth constraints. While *Highest* uses lossless image encodings (default before Veyon 4.8), *Lowest* uses JPEG encoding which results in significantly reduced bandwidth usage but also clearly visible image artifacts.
+
+    **Default:** *Medium*
+
 .. index:: Thumbnail aspect ratio
 
-Thumbnail aspect ratio
+Aspect ratio
     Choose one of the available aspect ratios if the screens of the monitored computers have different aspect ratios and you want the thumbnails appear uniformly.
 
     **Default:** *Auto*
+
+.. index:: Thumbnail spacing, Grid spacing
+
+Grid spacing
+    The vertical and horizontal spacing between thumbnails can be configured through this setting.
+
+    **Default:** *5 px*
+
+.. index:: Grid sizing mode
+
+Grid sizing mode
+    Starting with Veyon 4.11.4 this setting defines how long computer names or user names in the thumbnail captions are handled. With :guilabel:`Full-length labels (scales down all thumbnails)` the captions are always displayed completely, which may reduce the size of all thumbnails. With :guilabel:`Maximized thumbnails (truncated labels)` the thumbnails keep their size and long captions are truncated with an ellipsis.
+
+    **Default:** *Full-length labels (scales down all thumbnails)*
+
+.. index:: Visibility mode, Blurred thumbnails
+
+Visibility mode
+    Starting with Veyon 4.11.3 this setting allows hiding the screen contents of the monitored computers in the monitoring view, e.g. for privacy reasons. With :guilabel:`Blurred` the thumbnails are displayed blurred, with :guilabel:`Hidden` only a computer icon is displayed instead of the screen content. Remote access windows are not affected by this setting.
+
+    **Default:** *Normal*
+
+.. index:: Computer thumbnail caption, Display label
+
+Display label
+    This setting allows defining the caption for computer thumbnails in the monitor view. If the computer name is not important to users only the name of the logged on user can be displayed instead. The available choices are :guilabel:`User and computer name`, :guilabel:`Only user name`, :guilabel:`Only computer name` and :guilabel:`Computer and user name`.
+
+    **Default:** *User and computer name*
+
+.. index:: Sort order
+
+Sort order
+    This setting allows specifying the sort order for computers in the monitor view. If the caption is configured to display only user names it may make sense to change the sort order to *Only user name* as well. With :guilabel:`Only last part of user name` computers are sorted by the last word of the full name of the logged on user (usually the surname), or by the login name if no full name is available.
+
+    **Default:** *Computer and user name*
 
 .. index:: Background color
 
@@ -385,44 +440,36 @@ Text color
 
     **Default:** *black*
 
-.. index:: Computer thumbnail caption
+**Remote access**
 
-Computer thumbnail caption
-    This setting allows defining the caption for computer thumbnails in the monitor view. If the computer name is not important to users only the name of the logged on user can be displayed instead.
+Image quality
+   Like the image quality in monitoring mode, the image quality in remote access windows can be adjusted to limit bandwidth usage if necessary.
 
-    **Default:** *User and computer name*
-
-.. index:: Sort order
-
-Sort order
-    This setting allows specifying the sort order for computers in the monitor view. If the caption is configured to display only user names it may make sense to change the sort order to *Only user name* as well.
-
-    **Default:** *Computer and user name*
-
-.. index:: Thumbnail spacing
-
-Thumbnail spacing
-    The vertical and horizontal spacing between thumbnails can be configured through this setting.
-
-    **Default:** *16 px*
+    **Default:** *Highest*
 
 **Advanced**
 
 This section is only visible in advanced view mode.
 
 Computer name source
-    By default Veyon Master uses the computer name from the configured network object directory as computer name and displays it below the thumbnails, depending on user interface settings. If no dedicated computer name is available, the host address (hostname or IP address) of the computer is used. This behavior can be overridden by setting the computer name source to one of the available options.
+    By default Veyon Master uses the computer name from the configured network object directory as computer name and displays it below the thumbnails, depending on user interface settings. If no dedicated computer name is available, the host address (hostname or IP address) of the computer is used. This behavior can be overridden by setting the computer name source to one of the available options: :guilabel:`Host address`, :guilabel:`Session client address`, :guilabel:`Session client name`, :guilabel:`Session host name`, :guilabel:`Session metadata` (see :ref:`RefSessionMetadata`), :guilabel:`Full name of user` or :guilabel:`User login name`. The session client address and name refer to the client computer of a remote session (e.g. a thin client).
+
+    **Default:** *Default*
 
 Computer UID role
-    Veyon Master computes internal UIDs for each computer to store which computers are selected and where they were placed manually (when using custom computer arrangement). By default the UID is calculated from the computer name, host address and MAC address. When working with thin clients, usually the Veyon Service runs in the virtual sessions/machines which thin clients connect to. Computer UIDs then are related to the names or addresses of the virtual sessions/machines and not to the thin clients. It's therefore not possible to create a persistent custom computer arrangements representing the thin clients with their physical positions. The recommended solution is to configure the Veyon Service such that it provides name or address of the thin clients in the :ref:`session metadata <RefSessionMetadata>` and to set the computer UID role to :guilabel:`Session metadata hash`.
+    Veyon Master computes internal UIDs for each computer to store which computers are selected and where they were placed manually (when using custom computer arrangement). By default the UID is calculated from the computer name, host address and MAC address. When working with thin clients, usually the Veyon Service runs in the virtual sessions/machines which thin clients connect to. Computer UIDs then are related to the names or addresses of the virtual sessions/machines and not to the thin clients. It's therefore not possible to create a persistent custom computer arrangements representing the thin clients with their physical positions. The recommended solution is to configure the Veyon Service such that it provides name or address of the thin clients in the :ref:`session metadata <RefSessionMetadata>` and to set the computer UID role to :guilabel:`Session meta data hash`.
+
+    **Default:** *Default*
 
 Identify users in guest sessions
     When this option is enabled and guest users are logged in to remote computers, a pop-up will appear on those computers, requesting that the users enter their names. This can be useful for exams where special anonymous accounts are used. After successful identification, the entered username is displayed in the monitoring view as it is for regular users.
 
+    Starting with Veyon 4.10 a session is detected as guest session either :guilabel:`If login name matches` or :guilabel:`If full name matches` the value entered in the text field next to the selection (default: ``Guest``). Starting with Veyon 4.11.5 the Veyon Server keeps the entered identity until the session ends or the server is restarted. If this option is configured, Veyon Master additionally offers the action :guilabel:`Identify users`, which asks the users of sessions detected as guest sessions again.
+
     **Default:** *Never*
 
 Guest user identity extension
-    When guest session users identify themselves (see option :guilabel:`Identify users in guest sessions`), the entered name can be extended by a prefix or suffix. This can be helpful to either clearly indicate that the displayed username is the result of a manual user identification or to distinguish user accounts from anonymous exam accounts (where the actually displayed names may be identical).
+    Starting with Veyon 4.10.4, when guest session users identify themselves (see option :guilabel:`Identify users in guest sessions`), the entered name can be extended by a prefix or suffix. This can be helpful to either clearly indicate that the displayed username is the result of a manual user identification or to distinguish user accounts from anonymous exam accounts (where the actually displayed names may be identical). Choose :guilabel:`Prefix` or :guilabel:`Suffix` and enter the text to add in the text field next to the selection.
 
     **Default:** *None*
 
@@ -447,9 +494,9 @@ Automatically select current location
 
     **Default:** *disabled*
 
-.. index:: Computer thumbnail size, Thumbnail size
+.. index:: Computer thumbnail size, Thumbnail size, Computer icon size
 
-Automatically adjust computer thumbnail size
+Automatically adjust computer icon size
     If the size of the computer thumbnails should be adjusted automatically upon starting Veyon Master (same effect as clicking the :guilabel:`Auto` button manually), this option can be enabled. The previously configured size will be ignored. This functionality is especially useful in conjunction with the :ref:`automatic location change <RefAutoSelectLocation>`.
 
     **Default:** *disabled*
@@ -471,6 +518,8 @@ Automatically open computer select panel
 Show current location only
     Per default, the computer select panel lists all locations provided by the configured :ref:`network object directory <RefNetworkObjectDirectory>`. If this option is enabled only the location of the master computer will be displayed instead. This can make the user interface more clear especially in larger environments with many locations.
 
+    If the location of the master computer cannot be determined, no locations are displayed at all and the message *Location detection failed* is shown (since Veyon 4.9.8).
+
     **Default:** *disabled*
 
 Allow adding hidden locations manually
@@ -485,7 +534,7 @@ Hide local computer
 
     **Default:** *disabled*
 
-Hide own session
+Hide local session
     Similar to the :ref:`Hide local computer <RefAutoHideLocalComputer>` option, enabling this option hides the own session from the computer list. This is only relevant when using the :ref:`Multi session mode <RefMultiSessionMode>`.
 
     **Default:** *disabled*
@@ -519,24 +568,33 @@ Enforce selected mode for client computers
     **Default:** *disabled*
 
 Show confirmation dialog for potentially unsafe actions
-    Actions such as rebooting a computer or logging off users can have undesired side effects such as data loss due to unsaved documents. In order to prevent unintentional activation of such features a confirmation dialog can be enabled through this option.
+    Actions such as rebooting or powering down computers or logging off users can have undesired side effects such as data loss due to unsaved documents. In order to prevent unintentional activation of such features a confirmation dialog can be enabled through this option.
+
+    **Default:** *disabled*
+
+.. index:: Feature windows, Multiple screens
+
+Open feature windows on the same screen as the main window
+    In environments with multiple screens, windows such as remote access windows or the zoomed view of a computer are opened on the same screen as the Veyon Master main window if this option is enabled.
 
     **Default:** *disabled*
 
 .. index:: Double click
 
-Feature on double click
+Feature on computer double click
     This setting allows defining a feature to be triggered whenever a computer is double-clicked. In most cases it's desired to use the *remote control* or *remote view* feature here.
 
-    **Default:** *no function*
+    **Default:** *Remote view*
 
 
 Features
 ++++++++
 
-The two lists in the :guilabel:`Features` allow to define which features are made available in Veyon Master. Single features can be disabled if necessary so that respective buttons and context menu entries are not displayed. This can help to simplify the user interface if certain features are never used anyway.
+The two lists :guilabel:`All features` and :guilabel:`Disabled features` in the :guilabel:`Features` tab allow to define which features are made available in Veyon Master. Single features can be disabled if necessary so that respective buttons and context menu entries are not displayed. This can help to simplify the user interface if certain features are never used anyway.
 
 A feature can be moved from one list to the other by selecting it and clicking the respective button with the arrow icon. Alternatively a feature can simply be double-clicked to move it to the other list.
+
+The list of disabled features is also evaluated by the Veyon Server: if a configuration with disabled features is applied to client computers, the Veyon Server ignores requests for these features and logs the message ``ignoring message as feature … is disabled by configuration!``.
 
 
 .. _RefAccessControl:
@@ -604,16 +662,28 @@ Private key file base directory
 
     **Default:** *%GLOBALAPPDATA%/keys/private*
 
+Available authentication keys
++++++++++++++++++++++++++++++
+
+The list shows all authentication keys found in the key file directories. The buttons :guilabel:`Create key pair`, :guilabel:`Delete key`, :guilabel:`Import key`, :guilabel:`Export key` and :guilabel:`Set access group` can be used to manage the keys. The setup of the key file authentication is described in section :ref:`Key file authentication <ConfKeyFileAuthentication>`.
+
+.. note:: Starting with Veyon 4.11.5 private key files created or imported on Windows get restricted access permissions: only the user who created or imported the key (usually an administrator) can read the file, and members of the *Administrators* group have full control. Use :guilabel:`Set access group` (or ``veyon-cli authkeys setaccessgroup``) to allow the members of a user group (e.g. teachers) to use the private key.
+
 
 Demo server
 -----------
 
 In the configuration page for the demo server, you can make some fine tunings to improve the performance of the demo mode. These settings should only be changed if the performance is not satisfactory or if only a small network bandwidth is available for data transfer.
 
+The demo server runs on the computer whose screen is shared (usually the teacher computer). All other participating computers connect to it on the :ref:`demo server port <RefNetworkPortNumbers>` (default 11400, plus the session ID in multi session mode). The settings in section :guilabel:`Tunables` therefore take effect on the computer whose screen is shared.
+
+Tunables
+++++++++
+
 Update interval
     This option can be used to set the interval between two screen updates. The smaller the interval, the higher the refresh rate and the smoother the screen transfer. However, a lower value leads to a higher CPU load and increased network traffic.
 
-    **Default:** *100 ms*
+    **Default:** *50 ms* (*100 ms* before Veyon 4.11.1)
 
 Key frame interval
     During a screen broadcast, only changed screen areas are sent to the client computers (incremental updates) in order to minimize the network traffic. These updates are performed individually and asynchronously for each client, so that after a while the clients may no longer run synchronously depending on bandwidth and latency. Therefore, complete screen contents (*key frames*) are transmitted at regular intervals, so that a synchronous image is displayed on all clients at the latest when the key frame interval expires. The lower the value, the higher the processor and network traffic.
@@ -632,6 +702,30 @@ Bandwidth limit
 
     **Default:** *100 MB/s*
 
+Slow down thumbnail updates while demo is running
+    While a demo is running, the thumbnails of the computers receiving the demo are updated in Veyon Master only every 5 seconds and with the lowest image quality. This reduces the network and processor load during the demo. Disable this option to keep updating the thumbnails as configured on the :ref:`Master <RefMaster>` configuration page.
+
+    **Default:** *enabled*
+
+.. _RefDesktopServices:
+
+Applications & websites
+-----------------------
+
+.. index:: Predefined applications, Predefined websites
+
+On this configuration page applications and websites can be predefined which are then offered to the users of Veyon Master by the features :guilabel:`Start application` and :guilabel:`Open website` (see chapter :ref:`ProgramFeatures` of the user manual).
+
+Predefined applications
+    Use the buttons :guilabel:`Add new application` and :guilabel:`Remove selected application` to manage the list. For each application a name and the path of the program (optionally including arguments) has to be specified.
+
+    **Default:** *empty*
+
+Predefined websites
+    Use the buttons :guilabel:`Add new website` and :guilabel:`Remove selected website` to manage the list. For each website a name and the URL has to be specified.
+
+    **Default:** *empty*
+
 
 LDAP
 ----
@@ -648,12 +742,14 @@ Starting with Veyon 4.5, an additional configuration page with settings related 
 Settings for distributing files
 +++++++++++++++++++++++++++++++
 
+.. important:: The settings of the file transfer features are evaluated on the computer which executes the respective part of the transfer. :guilabel:`Default source directory` and :guilabel:`Remember last source directory` take effect on the teacher computer (Veyon Master), while :guilabel:`Destination directory (remote)`, :guilabel:`Create destination directory if it does not exist` and :guilabel:`Allow master to choose the destination directory` take effect on the student computers. Make sure to adjust the latter on student devices or in the configuration file which is deployed to these devices.
+
 Default source directory
     This directory will be opened by default when the user starts the file transfer feature and is asked for the files to transfer.
 
     **Default:** ``%HOME%``
 
-Destination directory
+Destination directory (remote)
     All received files will be saved in this directory on the client side. Change it if you do not want to store received files in root of the user's home directory.
 
     **Default:** ``%HOME%``
@@ -668,10 +764,15 @@ Create destination directory if it does not exist
 
     **Default:** *enabled*
 
+Allow master to choose the destination directory
+    Starting with Veyon 4.11.5 the user of Veyon Master can specify a different destination directory when transferring files. Relative paths are interpreted relative to the home directory of the logged on user. If this option is disabled on a student computer, the requested directory is ignored and the configured destination directory is used.
+
+    **Default:** *enabled*
+
 Settings for collecting files
 +++++++++++++++++++++++++++++
 
-Starting with Veyon 4.10, settings for the new file collecting feature are available.
+Starting with Veyon 4.10, settings for the new file collecting feature are available. Starting with Veyon 4.10.3 files are only collected from computers with a logged on user. Starting with Veyon 4.11.0 the source directory, a file pattern and the subfolder handling can additionally be specified for each collection in the :guilabel:`Collect files` dialog of Veyon Master; the settings below are used if these fields are left empty or set to :guilabel:`Default`. Starting with Veyon 4.11.5 files which could not be collected are listed in the dialog together with the reason.
 
 .. important:: The first three options are effective on the client side only. Make sure to adjust them on student devices or in the configuration file which is deployed to these devies.
 
@@ -690,6 +791,10 @@ Collect files recursively
 
     **Default:** *disabled*
 
+.. note:: The setting :guilabel:`Files to collect` is hidden in Veyon Configurator and has no effect in Veyon 4.10 up to 4.11.6.
+
+The following options are evaluated on the teacher computer (Veyon Master).
+
 Destination directory
     This setting specifies where collected files are stored on the master computer. Depending on the related settings below, appropriate subdirectories are created automatically.
 
@@ -701,14 +806,14 @@ Store collected files in
     **Default:** *Directly in the destination directory*
 
 Group collected files
-    In addition to store files in subdirectories for individual file collection processes, it's also possible to group the collected files itself by a grouping attribute (login name, device name etc.). The configured grouping attribute can be prepended to the filenames of the corresponding collected files. Alternatively subdirectories are created for the respective users or devices.
+    In addition to store files in subdirectories for individual file collection processes, it's also possible to group the collected files itself by a grouping attribute (login name, device name etc.). The configured grouping attribute can be prepended to the filenames of the corresponding collected files. Alternatively subdirectories are created for the respective users or devices. With :guilabel:`No` the collected files are not grouped.
 
     **Default:** *Store files in subdirectories based on the grouping attribute*
 
-Grouping attribute
-    This setting specifies the attribute which is used for grouping collected files into subdirectories or as filename prefix.
+Grouping attribute 1, Grouping attribute 2, Grouping attribute 3
+    These settings specify the attributes which are used for grouping collected files into subdirectories or as filename prefix. Available attributes are :guilabel:`User login name`, :guilabel:`Full name of user`, :guilabel:`First part of user name`, :guilabel:`Last part of user name` and :guilabel:`Device name`. If several attributes are configured, their values are joined with an underscore (e.g. ``Smith_PC01``). Attributes set to :guilabel:`None` are skipped. These settings are only available if :guilabel:`Group collected files` is not set to :guilabel:`No`.
 
-    **Default:** *User login name*
+    **Default:** *User login name* / *None* / *None*
 
 WebAPI
 ------
@@ -751,13 +856,15 @@ Authentication timeout
 Maximum number of open connections
     This setting limits the number of simultaneous open connections, e.g. to mitigate possible denial of service attacks.
 
-    **Default:** *10*
+    **Default:** *32*
 
 Connection encryption
 +++++++++++++++++++++
 
 Use HTTPS with TLS 1.3 instead of HTTP
     This option determines whether only HTTPS connections should be allowed instead of HTTP connections. When enabled, appropriate TLS certificate and private key files have to be configured as well.
+
+    Starting with Veyon 4.11.1 the WebAPI server does not start at all if the TLS setup fails (e.g. due to unreadable or invalid certificate or key files). In Veyon builds based on Qt 6.8 or newer, HTTPS connections failed up to Veyon 4.11.5; this has been fixed in Veyon 4.11.6, which also sends the complete certificate chain.
 
     **Default:** *disabled*
 
@@ -772,7 +879,7 @@ TLS private key file
 Path variables
 --------------
 
-.. index:: Path variables, Application data, User profile directory, Home directory, Temporary files, Desktop directory, Documents directory, Downloads directory, Pictures directory, Videos directory
+.. index:: Path variables, Application data, User profile directory, Home directory, Temporary files, Desktop directory, Documents directory, Downloads directory, Pictures directory, Videos directory, User name
 
 Path variables have to be supplied in the format ``%VARIABLE%`` on all platforms.
 
@@ -806,6 +913,10 @@ Path variables have to be supplied in the format ``%VARIABLE%`` on all platforms
 
     This variable is expanded to the hostname of the local computer, allowing to access files in computer-specific directories (requires Veyon 4.7.3 or newer).
 
+.. describe:: %PROFILE%
+
+    This variable is an alias for ``%HOME%``.
+
 
 .. describe:: %PICTURES%
 
@@ -815,6 +926,14 @@ Path variables have to be supplied in the format ``%VARIABLE%`` on all platforms
 .. describe:: %TEMP%
 
     This variable is expanded to the user-specific directory for temporary files, e.g. :file:`...\\User\\AppData\\Local\\Temp` on Windows or :file:`/tmp` (or any path specified in the :envvar:`$TMPDIR` environment variable) on Linux. Processes running with system privileges (Veyon Service, Veyon Server and the feature workers started by it) use :file:`C:\\Windows\\SystemTemp` on Windows 11 and Windows Server 2022 or newer (and on Windows 10 and Windows Server 2016 with updates from March 2025 on), :file:`C:\\Windows\\Temp` on older Windows versions and :file:`/tmp` on Linux. Feature workers running in the user session use the directory of the logged on user.
+
+.. describe:: %TMP%
+
+    This variable is an alias for ``%TEMP%``.
+
+.. describe:: %USER%
+
+    This variable is expanded to the login name of the logged on user (requires Veyon 4.8.2 or newer).
 
 .. describe:: %VIDEOS%
 

@@ -24,6 +24,15 @@ Problems with the Veyon Service
 
 If the computer can be pinged you should verify that the Veyon Service is running correctly. Open the Veyon Configurator and open the configuration page :ref:`RefService`. In the section :ref:`RefServiceGeneral` the status of the service should be displayed with status *Running*. Otherwise the service can be started using the button :guilabel:`Start service`. If this is not successful you should try reinstalling Veyon. If a new installation does not help you can check the log files of the Veyon Service as well as the logging messages of the operating system for error messages and possible causes. Additionally you can find more hints or settings in the service management of your operating system.
 
+.. index:: Log files
+
+.. _TroubleshootingLogFiles:
+
+Log files
++++++++++
+
+Per default the log files are written to the temporary directory (``%TEMP%``) of the respective user. On Windows the Veyon Service and the Veyon Server run with system privileges and therefore write their log files (e.g. :file:`VeyonService.log` and :file:`VeyonServer.log`) to :file:`C:\\Windows\\SystemTemp` on Windows 11 and Windows Server 2022 or newer (and on Windows 10 and Windows Server 2016 with updates from March 2025 or newer), otherwise to :file:`C:\\Windows\\Temp`. Programs running in the context of a user such as Veyon Master, Veyon Configurator, Veyon CLI and the Veyon Worker processes in the user session write their log files to the temporary directory of the user. The directory can be changed via the :ref:`log file directory <RefLogFileDirectory>` setting.
+
 .. index:: telnet, netstat
 
 Service and firewall settings
@@ -52,7 +61,7 @@ Authentication settings
 
 Another cause of the error can be wrong or insufficient :ref:`authentication settings <RefAuthentication>`. For first tests you should select :ref:`logon authentication <ConfLogonAuthentication>` instead of :ref:`key file authentication <ConfKeyFileAuthentication>` on both computers. As soon as the authentication test is successful on the local computer external access will also work.
 
-If :ref:`key file authentication <ConfKeyFileAuthentication>` is used the key files on master and client computers must match exactly. On client computers the public key file must have exactly the same content **and the same name** as on the master computer. If the access still fails the access permissions to the key files may be wrong. The Veyon Service needs to have read permissions on the *public key file* while the user of Veyon Master has to be able to read the *private key file*. If the problem persists the :ref:`key file directories <RefKeyFileDirectories>` of the key files should be deleted on all computers and a new key pair generated on the master computer. The public key must then be imported again on all client computers.
+If :ref:`key file authentication <ConfKeyFileAuthentication>` is used the key files on master and client computers must match exactly. On client computers the public key file must have exactly the same content **and the same name** as on the master computer. If the access still fails the access permissions to the key files may be wrong. The Veyon Service needs to have read permissions on the *public key file* while the user of Veyon Master has to be able to read the *private key file*. Starting with Veyon 4.11.5 private keys created or imported on Windows are only readable for the user who created or imported them (usually the administrator) and for administrators. If teachers can no longer access computers after creating or importing a key, set an access group for the private key, e.g. ``veyon-cli authkeys setaccessgroup teacher/private <GROUP>``. If the problem persists the :ref:`key file directories <RefKeyFileDirectories>` of the key files should be deleted on all computers and a new key pair generated on the master computer. The public key must then be imported again on all client computers.
 
 Settings for computer access control
 ++++++++++++++++++++++++++++++++++++
@@ -67,6 +76,11 @@ Anti-virus software
 +++++++++++++++++++
 
 It has been reported by some users that an installed anti-virus software caused problems with Veyon, especially regarding the Veyon Service. As part of the troubleshooting process you should temporarily disable the anti-virus software in order to figure out whether the anti-virus software is the cause of error. If so, try to add an exception for the Veyon Service after enabling the anti-virus software again. Alternatively contact the vendor of your anti-virus software for further assistance.
+
+Connection limit reached
+++++++++++++++++++++++++
+
+Starting with Veyon 4.11.1 the number of simultaneous connections to a Veyon Server is limited (setting :guilabel:`Maximum simultaneous server connections` in section :ref:`RefServiceGeneral`, default *128*). If the limit is reached, further connections are rejected and the log file of the Veyon Server contains messages such as *"rejecting connection from <IP> because the connection limit of <N> has been reached"*. In this case increase the limit, e.g. if many Veyon Master instances or WebAPI connections access the same computer.
 
 Time synchronization problems
 +++++++++++++++++++++++++++++
@@ -83,19 +97,23 @@ Locations and computers from LDAP directory are not displayed in Veyon Master
 
 Please make sure that:
 
-* the :ref:`network object directory <RefNetworkObjectDirectory>` on configuration page :guilabel:`General` is set to *LDAP Basic* or *LDAP Pro*
-* LDAP integration tests :guilabel:`List all entries of a location` and :guilabel:`List all locations` are successful and return proper objects
+* the :ref:`network object directory <RefNetworkObjectDirectory>` on configuration page :guilabel:`General` is set to *LDAP*
+* LDAP integration tests :guilabel:`List all computers at a specific location` and :guilabel:`List all locations` are successful and return proper objects
 * on the configuration page :guilabel:`Master` all options for fine-tuning the behavior are set to their default values
 
 
 Selecting current location automatically doesn't work
 -----------------------------------------------------
 
+.. index:: Location detection failed
+
 If the :ref:`option automatically selecting the current location <RefAutoSelectLocation>` is activated, but has no effect when starting Veyon Master, you should first make sure that the master computer is also listed as a computer for the respective room in the :ref:`network object directory <RefNetworkObjectDirectory>`.
 
 If the problem persists although all entries in the network object directory are correct, there is usually a problem with the DNS configuration in the network. Make sure that computer names can be resolved to IP addresses and reverse lookups of IP addresses return the corresponding computer names. On most operating systems, the DNS diagnostic tool ``nslookup`` is available for this purpose. Calling the program with the local computer name as an argument must return a valid IP address. A second call with the determined IP address must again return the computer name.
 
 If the function does not work as desired despite correct DNS setup, in the second step the :ref:`log level <RefLoglevel>` can be set to the highest value (*Debug messages and everything else*). After restarting Veyon Master, you can search the log file ``VeyonMaster.log`` in the :ref:`log file directory <RefLogFileDirectory>` for further error causes. The lines with the messages *"initializing locations"* and *"found locations"* indicate which host names and IP addresses were used to determine the location and which locations were eventually determined on the basis of these information.
+
+If the option :ref:`Only show current location <RefShowCurrentLocationOnly>` is enabled and the location of the master computer can't be determined, the message *Location detection failed* is displayed when starting Veyon Master. Starting with Veyon 4.10 no locations and computers are displayed at all in this case. The causes are the same as described above.
 
 .. index:: Ctrl+Alt+Del
 
@@ -114,6 +132,11 @@ Please make sure that:
 * in the configuration page :guilabel:`Service` under :ref:`network port numbers <RefNetworkPortNumbers>` the demo server port is set to its default value ``11400``
 * on the configuration page :guilabel:`Service` the firewall exception is enabled on the master computer or a third party firewall is configured to allow incoming connections to TCP port ``11400``
 
+Black screen on Linux with Wayland
+----------------------------------
+
+Under Wayland the screen content is provided through the XDG Desktop Portal (see :ref:`PlatformWayland`). As long as the screen sharing request has not been approved in the user session, only a black screen is displayed in Veyon Master. Make sure that the request is approved on the client computer, that PipeWire and a suitable portal backend are installed and that the VNC server plugin :guilabel:`Wayland VNC server (PipeWire/XDG Desktop Portal)` is available. To avoid the dialog after each restart, enable the option :guilabel:`Remember the screen sharing approval across restarts` (Veyon 4.11.4 or newer) or pre-authorize the Veyon Server on KDE Plasma 6.3 or newer.
+
 Veyon Server crashes with XIO or XCB errors on Linux
 ----------------------------------------------------
 
@@ -123,3 +146,15 @@ Some features such as starting apps or opening websites do not work
 -------------------------------------------------------------------
 
 It has been reported that problems arise if the username and the computer name are identical. When logging in a user called ``student`` on a computer with the hostname ``student``, some features will fail to start when the user session is being controlled via Veyon Master.
+
+.. index:: Add-ons, Plugins
+
+Add-ons or plugins are not loaded after an update
+-------------------------------------------------
+
+Starting with Veyon 4.11.5 add-ons and plugins are only loaded if they have been built for exactly the same Veyon version (e.g. 4.11.6) as the installed Veyon. Otherwise the log files contain messages such as *"plugin … is incompatible with this Veyon version and was not loaded"* and the corresponding features or configuration pages are missing. Therefore always update the add-ons together with Veyon to the matching version.
+
+Veyon CLI crashes when exiting on Windows
+-----------------------------------------
+
+In Veyon 4.11.5 ``veyon-cli`` and ``veyon-wcli`` crash when exiting (exit code ``0xC0000005``) on Windows. This can make scripts and software distribution tools report failures although the command itself was executed successfully. The problem is fixed in Veyon 4.11.6.

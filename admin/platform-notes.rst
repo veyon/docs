@@ -21,7 +21,14 @@ Enable SAS generation by software (Ctrl+Alt+Del)
     **Default:** *enabled*
 
 Handling of interfering windows
-    Applications (or dedicated tools) may sometimes interfere with the Veyon screen capture mechanisms, either unintentionally or intentionally. This manifests itself in Veyon displaying a black screen, even though the user can see and use the desktop interface normally. In this case, Veyon can either correct the properties of the window causing the problem, terminate the associated process, or log the user out. The appropriate action can be selected depending on the desired behavior.
+    Applications (or dedicated tools) may sometimes interfere with the Veyon screen capture mechanisms, either unintentionally or intentionally. This manifests itself in Veyon displaying a black screen, even though the user can see and use the desktop interface normally. In this case, Veyon can either correct the properties of the window causing the problem, terminate the associated process, or log the user out. The appropriate action can be selected depending on the desired behavior:
+
+    * :guilabel:`None`: interfering windows are not handled.
+    * :guilabel:`Fix window attributes`: the properties of the window causing the problem are corrected.
+    * :guilabel:`Terminate related process`: the process the interfering window belongs to is terminated.
+    * :guilabel:`Close session`: the user is logged out.
+
+    The setting is stored in the configuration key ``Windows/InterferingWindowsHandling``. A handling configured with older versions of Veyon (key ``Windows/InterferingWindowHandling``) is not taken over, so it has to be configured again after upgrading.
 
     **Default:** *None*
 
@@ -40,7 +47,7 @@ Use alternative user authentication mechanism
 User login
 ++++++++++
 
-In general when using the user log in feature make sure to enable the *Interactive logon: Do not display last user name* group policy. This makes Windows ask for both a username and a password in the logon screen which is required for the log in feature to work properly. See `How To Prevent the Name of the Last Logged-On User from Being Displayed in the Log On to Windows Dialog Box <https://support.microsoft.com/en-gb/help/324740/how-to-prevent-the-name-of-the-last-logged-on-user-from-being-displayed>`_ and `How to make Windows 10 ask for user name and password during log on <https://winaero.com/blog/how-to-make-windows-10-ask-for-user-name-and-password-during-log-on/>`_ for details. Also a logon message must not be configured as it blocks the automated logon procedure. Therefore make sure to disable the *Interactive logon: Message title for users attempting to log on* and *Interactive logon: Message text for users attempting to log on* policies. See `How to configure Windows Server 2003 to display a message when users log on <https://support.microsoft.com/en-us/help/310430/how-to-configure-windows-server-2003-to-display-a-message-when-users-l>`_ for details.
+In general when using the user log in feature make sure to enable the *Interactive logon: Do not display last user name* group policy. This makes Windows ask for both a username and a password in the logon screen which is required for the log in feature to work properly. See `How To Prevent the Name of the Last Logged-On User from Being Displayed in the Log On to Windows Dialog Box <https://support.microsoft.com/en-gb/help/324740/how-to-prevent-the-name-of-the-last-logged-on-user-from-being-displayed>`_ and `How to make Windows 10 ask for user name and password during log on <https://winaero.com/blog/how-to-make-windows-10-ask-for-user-name-and-password-during-log-on/>`_ for details. Also a logon message (legal notice) blocks the automated logon procedure unless the option :guilabel:`Confirm legal notice (message displayed before user logs in)` is enabled. Therefore either enable this option or make sure to disable the *Interactive logon: Message title for users attempting to log on* and *Interactive logon: Message text for users attempting to log on* policies. See `How to configure Windows Server 2003 to display a message when users log on <https://support.microsoft.com/en-us/help/310430/how-to-configure-windows-server-2003-to-display-a-message-when-users-l>`_ for details.
 
 Some advanced settings control the timing when simulating key presses to remotely logging in users.
 
@@ -53,6 +60,11 @@ Simulated key presses interval
 	This value specifies the number of milliseconds to wait between the individual simulated key presses. Increase this value if you encounter logon failures caused by missing characters or improperly switched input fields.
 
 	**Default:** *10 ms*
+
+Confirm legal notice (message displayed before user logs in)
+	If a logon message (legal notice) is configured via group policy, enable this option. The message is then confirmed automatically by simulating the :kbd:`Return` key after the input start delay before the username is entered.
+
+	**Default:** *disabled*
 
 Screen lock
 +++++++++++
@@ -74,10 +86,30 @@ Hide desktop
 
     **Default:** *enabled*
 
+Use custom power scheme with disabled power and sleep buttons
+    If this option is enabled, a custom power scheme in which the power and sleep buttons have no function is activated while the screen is locked. The original power scheme is restored when the screen is unlocked.
+
+    **Default:** *enabled*
+
 Use input device interception driver
     This option defines whether the Interception driver should be used. This driver is used by the screen lock feature to block special key sequences such as :kbd:`Ctrl+Alt+Del` at the driver level. The Interception driver may cause troubles with RDP sessions and should therefore be disabled and uninstalled when using Veyon in remote desktop environments. In this case, consider not installing the driver at all during the installation of Veyon by either unchecking the Interception driver option or passing the ``/NoInterception`` option to the installer in silent mode. If the driver is already installed, uninstallation is only possible after disabling this option and rebooting the computer. The driver can then be uninstalled using the :file:`uninstall.bat` script in the :file:`interception` subdirectory in Veyon's installation directory.
 
     **Default:** *enabled*
+
+Disable touchpads and touchscreens
+    This option defines whether touchpads and touchscreens should be disabled while the screen is locked.
+
+    **Default:** *enabled*
+
+Disable keyboard devices
+    Starting with Veyon 4.10.3 the screen lock feature can additionally disable all keyboard devices of the computer while the screen is locked. The devices are enabled again when the screen is unlocked.
+
+    **Default:** *disabled*
+
+Disable mouse devices
+    Starting with Veyon 4.10.3 the screen lock feature can additionally disable all mouse devices of the computer while the screen is locked. The devices are enabled again when the screen is unlocked.
+
+    **Default:** *disabled*
 
 .. _UltraVNCServerSettings:
 
@@ -85,6 +117,11 @@ UltraVNC server settings
 ++++++++++++++++++++++++
 
 Veyon uses a lightweight version of UltraVNC as a builtin VNC server on Windows. While the Veyon Server manages most UltraVNC settings on its own a few performance and system integration related settings can be changed manually. In general you should not need to change the default values unless you encounter problems while accessing or controlling remote computers.
+
+Maximum CPU usage
+    This value limits the CPU usage (in percent) of the VNC server when scanning the screen for changes. Lower values reduce the CPU load on the client computer at the cost of slower screen updates.
+
+    **Default:** *100 %*
 
 Enable capturing of layered (semi-transparent) windows
     When using the traditional screen mirroring driver (i.e. Windows 7 is used or Desktop Duplication Engine is disabled) the VNC server can't capture semi-transparent windows. This can result in large parts of the screen not being captured if the Windows Aero theme is used. To circumvent this issue capturing of semi-transparent windows is enabled per default. Besides potentially lower performance this can also make the mouse cursor flicker on client computers.
@@ -119,7 +156,9 @@ Linux
 User authentication
 +++++++++++++++++++
 
-In order to authenticate a user (i.e. verify its username and password) on Linux the Veyon Server launches the Veyon Authentication helper (``veyon-auth-helper``). This small program actually performs the user authentication via `Linux PAM <https://en.wikipedia.org/wiki/Linux_PAM>`_. In almost every Linux installation several PAM services are configured and usually managed by Linux distribution specific tools. Veyon uses the PAM service ``login`` per default, i.e. authentication is performed through the modules configured in ``/etc/pam.d/login`` (Veyon 4.0/4.1 used ``/etc/pam.d/su``).
+In order to authenticate a user (i.e. verify its username and password) on Linux the Veyon Authentication helper (``veyon-auth-helper``) is used. This small program actually performs the user authentication via `Linux PAM <https://en.wikipedia.org/wiki/Linux_PAM>`_. In almost every Linux installation several PAM services are configured and usually managed by Linux distribution specific tools. Veyon uses the PAM service ``login`` per default, i.e. authentication is performed through the modules configured in ``/etc/pam.d/login`` (Veyon 4.0/4.1 used ``/etc/pam.d/su``).
+
+Up to Veyon 4.11.4 the Veyon Server launched the authentication helper as a setuid program. Starting with Veyon 4.11.5 the Veyon Server asks the Veyon Service via D-Bus (``io.veyon.VeyonService``), which in turn calls the D-Bus-activated systemd service ``io.veyon.AuthHelper`` (:file:`veyon-auth-helper.service`). Therefore the D-Bus system bus must be available and the files for the D-Bus and systemd service shipped with Veyon must be installed. Authentication failures are logged by ``veyon-auth-helper`` to the system log (``authpriv`` facility). Starting with Veyon 4.11.6 the number of authentication attempts is limited per calling user.
 
 Custom PAM service for user authentication
     If you want to use a dedicated PAM service configuration to authenticate Veyon users you can enter a custom PAM service name here. A simple identifier such as ``veyon`` should be used. If for example set to ``veyon``, the Veyon Authentication helper will use the PAM service ``veyon``, i.e. configuration is taken from the file ``/etc/pam.d/veyon``. Please make sure to provide the PAM service configuration file before using this setting. Otherwise authentication will always fail.
@@ -140,6 +179,8 @@ User login
 Login key sequence
     If the default sequence for logging in users does not work, alternative schemes can be configured. Such a sequence should always contain the ``%username%`` and ``%password%`` placeholders and can be embraced by arbitrary characters or key symbols. All key symbols supported by ``XStringToKeysym()`` can be used while the ``XK_`` prefix should be omitted.
 
+    **Default:** ``%username%<Tab>%password%<Return>``
+
 Input start delay
 	This value specifies the number of milliseconds to wait before sending the first character of the username. This value can be increased on slow computers to ensure that the username input field is ready.
 
@@ -154,3 +195,66 @@ Key press interval to control input fields
 	This value specifies the number of milliseconds to wait after simulating key presses affecting input field selection (such as :guilabel:`Tab` or :guilabel:`Return`). Increase this value if you encounter logon failures caused by improperly switched input fields.
 
 	**Default:** *100 ms*
+
+.. _X11VncServerSettings:
+
+x11vnc server settings
+++++++++++++++++++++++
+
+On Linux Veyon uses a builtin version of x11vnc (VNC server plugin :guilabel:`Builtin VNC server (x11vnc)`) in X11 sessions.
+
+Custom x11vnc parameters
+    Additional command line parameters for x11vnc can be entered here. They are passed to the builtin x11vnc server in addition to the parameters set by Veyon. This setting should only be used if problems can't be solved otherwise.
+
+    **Default:** *empty*
+
+Do not use X Damage extension
+    The X Damage extension is used to detect changed screen areas efficiently. With some graphics drivers or desktop environments this can cause crashes or improperly updated screen areas. In this case the extension can be disabled. This however decreases overall performance and increases the CPU load.
+
+    **Default:** *disabled*
+
+.. index:: Wayland, PipeWire, XDG Desktop Portal
+
+.. _PlatformWayland:
+
+Wayland
++++++++
+
+Starting with Veyon 4.11.0 Wayland sessions are supported through the VNC server plugin :guilabel:`Wayland VNC server (PipeWire/XDG Desktop Portal)`. Under Wayland, X11-based screen capturing (x11vnc) is not available. Instead the screen content is requested via the *RemoteDesktop* interface of the `XDG Desktop Portal <https://flatpak.github.io/xdg-desktop-portal/>`_ and received through PipeWire. Keyboard and mouse input are forwarded through the portal as well. The Veyon Server automatically uses a VNC server plugin which supports the type of the user session, i.e. x11vnc in X11 sessions and the PipeWire VNC server in Wayland sessions.
+
+The following requirements have to be met:
+
+* PipeWire and ``xdg-desktop-portal`` with a backend that implements the RemoteDesktop portal (e.g. ``xdg-desktop-portal-kde`` or ``xdg-desktop-portal-gnome``) are installed and running in the user session.
+* The screen sharing request has been approved. On first use the portal displays a dialog in the user session which asks for permission to share the screen with *Veyon Server* (application ID ``io.veyon.veyon-server``). Until the request is approved, Veyon Master only shows a black screen for this computer.
+
+Remember the screen sharing approval across restarts
+    Starting with Veyon 4.11.4 the approval can be remembered so that the dialog does not appear again after the Veyon Server or the computer has been restarted (if supported by the portal). The approval token is stored in the user's state directory. Any program running as the same user can read it and share the screen without asking.
+
+    **Default:** *disabled*
+
+On KDE Plasma 6.3 and newer the Veyon Server can be pre-authorized so that no dialog is displayed at all. For this purpose run the script :file:`/usr/share/veyon/veyon-preauth-kde.sh` once as the user whose desktop is to be accessed (not as root), for example:
+
+.. code-block:: none
+
+    sudo -u <USER> DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u <USER>)/bus" /usr/share/veyon/veyon-preauth-kde.sh
+
+GNOME does not support such a pre-authorization, so the dialog has to be confirmed manually on first use.
+
+.. note:: The PipeWire VNC server currently captures a single monitor only. With fractional scaling on GNOME the right and bottom part of the screen can't be reached with the mouse pointer during remote control due to a limitation of the portal.
+
+.. _ExternalVncServerSettings:
+
+External VNC server
+-------------------
+
+Instead of the builtin VNC server an already installed VNC server can be used on all platforms by selecting the VNC server plugin :guilabel:`External VNC server` (see also :ref:`RefVNCServer`). The Veyon Server then forwards all connections to this VNC server.
+
+Port
+    The port on which the external VNC server listens for connections on the local computer.
+
+    **Default:** *5900*
+
+Password
+    The password for accessing the external VNC server.
+
+    **Default:** *empty*

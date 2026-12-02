@@ -10,9 +10,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Veyon 4.10.4\n"
+"Project-Id-Version: Veyon 4.11.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-29 08:59+0200\n"
+"POT-Creation-Date: 2026-11-28 00:07+0100\n"
 "PO-Revision-Date: 2019-03-21 09:30+0000\n"
 "Last-Translator: Tobias Junghans, 2026\n"
 "Language-Team: Spanish (Spain) (https://app.transifex.com/veyon-solutions/teams/65452/es_ES/)\n"
@@ -36,7 +36,7 @@ msgid ""
 "<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-admin-manual-"
 "en_4.11.0.pdf>`_"
 msgstr ""
-"`Manual PDF de Administrador de Veyon  "
+"`Manual PDF de Administrador de Veyon "
 "<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-admin-manual-"
 "es_4.11.0.pdf>`_"
 
@@ -98,10 +98,10 @@ msgid "`Serbian <https://docs.veyon.io/sr/latest/>`_"
 msgstr "`Serbio <https://docs.veyon.io/sr/latest/>`_"
 
 msgid "`Swedish <https://docs.veyon.io/sv/latest/>`_"
-msgstr ""
+msgstr "`Sueco <https://docs.veyon.io/sv/latest/>`_"
 
 msgid "`Turkish <https://docs.veyon.io/tr/latest/>`_"
-msgstr ""
+msgstr "`Turco <https://docs.veyon.io/tr/latest/>`_"
 
 msgid "`Ukrainian <https://docs.veyon.io/uk/latest/>`_"
 msgstr "`Ucraniano <https://docs.veyon.io/uk/latest/>`_"

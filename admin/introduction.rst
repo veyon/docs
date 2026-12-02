@@ -28,7 +28,7 @@ Veyon is a free and open source software for monitoring and controlling computer
 * Remote view or control computers
 * Broadcast the teacher's screen to all other computers in real time (full screen/window demo)
 * Lock computers to control attention
-* Distribute documents and other files to students
+* Distribute documents and other files to students and collect files from them
 * Send text messages to students
 * Power on, reboot or shutdown computers remotely
 * Log out users
@@ -46,12 +46,14 @@ Components
 Veyon basically consists of a master and a service component which realize the interaction between teacher and student computers (also referred to as *master computer* and *client computer*):
 
 .. image:: images/service-master-components.png
+   :alt: Diagram: Veyon Master on the teacher computer connects to the Veyon Service on each of four student computers
    :scale: 50 %
    :align: center
 
 In detail there are several software components that interact with each other in different ways:
 
 .. image:: images/architecture.png
+   :alt: Diagram of the Veyon components: Veyon Master accesses Veyon Service (VNC server, control server, feature manager), which starts Veyon Worker processes (demo server, tray icon); Veyon Configurator and Veyon Control configure all components
    :scale: 50 %
    :align: center
 
@@ -85,6 +87,11 @@ Veyon Configurator
 Veyon CLI
     A command line tool that in addition to the Veyon Configurator allows various configuration adjustments, automated tasks and the use of some Veyon features without graphical interaction. The program is run either interactively on the command line or script-controlled with usually administrative privileges.
 
+.. index:: Veyon Authentication helper
+
+Veyon Authentication helper
+    A small helper program on Linux which verifies usernames and passwords via PAM when :ref:`logon authentication <ConfLogonAuthentication>` is used. Starting with Veyon 4.11.5 it runs as a D-Bus-activated system service (see :ref:`PlatformLinux`).
+
 
 Network architecture
 --------------------
@@ -92,6 +99,7 @@ Network architecture
 From a network perspective the following components and TCP ports are involved:
 
 .. image:: images/network-architecture.png
+   :alt: Diagram of the Veyon network architecture: Veyon Master connects to the core server of the Veyon Service on port 11100/TCP and to the LDAP/AD server on port 389/TCP; VNC server (11200/TCP), feature manager (11300/TCP) and demo server (11400/TCP) are internal components
    :scale: 50 %
    :align: center
 

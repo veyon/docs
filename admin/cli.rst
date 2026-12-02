@@ -15,12 +15,15 @@ If the program is called with the ``help`` parameter, a list of all available mo
     Available modules:
         authkeys - Commands for managing authentication keys
         config - Commands for managing the configuration of Veyon
+        feature - Commands for controlling features
         ldap - Commands for configuring and testing LDAP/AD integration
         networkobjects - Commands for managing the builtin network object directory
+        plugin - Commands for managing plugins
         power - Commands for controlling power status of computers
         remoteaccess - Remote view or control a computer
         service - Commands for configuring and controlling Veyon Service
         shell - Commands for shell functionalities
+        webapi - Commands for running the WebAPI server
 
 Each CLI module supports the ``help`` command, so that a list of all available commands can be displayed for each module. Sample output for the ``config`` module:
 
@@ -80,6 +83,12 @@ The ``authkeys`` module allows the management of authentication keys so that com
 
     This command adjusts file access permissions to <KEY> so that only the user group <ACCESS GROUP> has read access to it.
 
+    .. note:: Starting with Veyon 4.11.5 private keys created or imported on Windows are only readable for the user who created or imported them and for administrators. Use this command to grant read access to the private key to the users of Veyon Master (e.g. teachers):
+
+        .. code-block:: none
+
+            veyon-cli authkeys setaccessgroup teacher/private Teachers
+
 
 .. _ConfigurationManagement:
 
@@ -132,6 +141,8 @@ The local Veyon configuration can be managed using the ``config`` module. Both t
         veyon-cli config set Service/Autostart true
         veyon-cli config set UI/Language de_DE
 
+    Optionally the type of the value can be specified as a third argument: ``json`` (JSON array), ``list`` (list of values separated by ``;``) or ``password`` (the value is stored encrypted). Without this argument the type of the configuration key is used and values of keys whose name contains ``password`` are stored encrypted.
+
 .. describe:: unset
 
     With this command a single configuration key can be deleted, i.e. Veyon then uses the internal default value. The name of the key must be passed as an additional argument:
@@ -144,7 +155,7 @@ The local Veyon configuration can be managed using the ``config`` module. Both t
 
 .. describe:: upgrade
 
-    With this command the configuration of Veyon and all plugins can be updated and saved. This may be necessary if settings or configuration formats have changed due to program or plugin updates.
+    With this command the configuration of Veyon and all plugins can be updated and saved. This may be necessary if settings or configuration formats have changed due to program or plugin updates. Starting with Veyon 4.11.1 all required upgrade steps are performed even when upgrading across several versions at once.
 
 
 Feature control
@@ -162,13 +173,22 @@ The ``feature`` module provides commands for querying available features and con
 
     Displays a table with detailed information about all available features. This information include a description, the UID, the name of the plugin providing the respective feature and some other implementation-related details.
 
-.. describe:: start <FEATURE> <HOST ADRESS> [<ARGUMENTS>]
+.. describe:: start <HOST ADDRESS> <FEATURE> [<ARGUMENTS>]
 
     Starts the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features. Depending on the feature, additional arguments (such as the text message to display) encoded as a single JSON string have to be specified. Please refer to the developer documentation for more information
 
-.. describe:: stop <FEATURE> <HOST ADRESS>
+    .. code-block:: none
+
+        veyon-cli feature start 192.168.1.2 ScreenLock
+        veyon-cli feature start 192.168.1.2 TextMessage "{\"text\":\"Test message\"}"
+
+.. describe:: stop <HOST ADDRESS> <FEATURE>
 
     Stops the specified feature on the specified host by connecting to the Veyon Server running remotely. The feature can be specified by name or UID. Use the ``show`` command to see all available features.
+
+    .. code-block:: none
+
+        veyon-cli feature stop 192.168.1.2 ScreenLock
 
 LDAP
 ----
@@ -190,9 +210,9 @@ As described in the section :ref:`ConfLocationsAndComputers`, Veyon provides a b
 
     This command resets the entire network object directory, i.e. all locations and computers are removed. This operation is particularly useful before any automated import.
 
-.. describe:: dump
+.. describe:: dump [<OBJECT>]
 
-    This command outputs the complete network object directory as a flat table. Each property such as object UID, type or name is displayed as a separate column.
+    This command outputs the complete network object directory or only the specified object as a flat table. Each property such as object UID, type or name is displayed as a separate column.
 
 .. describe:: export <FILE> [location <LOCATION>] [format <FORMAT-STRING-WITH-VARIABLES>]
 
@@ -206,13 +226,29 @@ As described in the section :ref:`ConfLocationsAndComputers`, Veyon provides a b
 
 .. note:: When using this command in batch files or through scheduled tasks on Windows make sure to properly escape the percent sign, i.e. use ``%%type%%`` instead of ``%type%``. Otherwise the individual parts of the format strings will be treated as environment variables and substituted with empty strings in most cases. This will lead to unexpected parse errors.
 
-.. describe:: list
+.. describe:: list [<LOCATION>]
 
-    This command prints the complete network object directory as a formatted list. Unlike the ``dump`` command, the hierarchy of locations and computers is represented by appropriate formatting.
+    This command prints the complete network object directory or only the specified location as a formatted list. Unlike the ``dump`` command, the hierarchy of locations and computers is represented by appropriate formatting.
 
 .. describe:: remove <OBJECT>
 
     This command removes the specified object from the directory. OBJECT can be specified by name or UUID. Removing a location will also remove all related computers.
+
+
+Plugins
+-------
+
+.. index:: Plugins, Add-ons
+
+The ``plugin`` module provides information about the installed plugins and add-ons.
+
+.. describe:: list
+
+    This command lists the names of all installed plugins.
+
+.. describe:: show
+
+    This command displays a table with the name, description, version and UID of all installed plugins. Plugins which have not been built for the installed Veyon version are not loaded and therefore not listed.
 
 
 Power
@@ -230,7 +266,7 @@ Remote access
 
 The ``remoteaccess`` module provides functions for a graphical remote access to computers. These are the same functions that can be accessed from the Veyon Master. The function provided by the command line tool can be used for example to create an program shortcut for direct access to a specific computer.
 
-.. describe:: control
+.. describe:: control <HOST>
 
     This command opens a window with the remote control function that can be used to control a remote computer. The computer name or IP address (and optionally the TCP port) must be passed as an argument:
 
@@ -238,7 +274,7 @@ The ``remoteaccess`` module provides functions for a graphical remote access to 
 
         veyon-cli remoteaccess control 192.168.1.2
 
-.. describe:: view
+.. describe:: view <HOST>
 
     This command opens a window with the remote view function to monitor a remote computer. In this mode the screen content is displayed in real time, but interaction with the computer is not possible until the corresponding button on the tool bar has been clicked. The computer or IP address (and optionally the TCP port) has to be passed as an argument:
 
@@ -290,3 +326,18 @@ Furthermore the module can be used for automated processing of commands in a tex
 
     This command executes the commands specified in the text file line by line. Operations are executed independently of the result of previous operations, i.e. an error does not lead to termination.
 
+
+.. index:: WebAPI server
+
+WebAPI
+------
+
+The ``webapi`` module is provided by the WebAPI plugin (see :ref:`developer documentation <WebAPI>`).
+
+.. describe:: runserver
+
+    This command runs the WebAPI server in the foreground with the configured settings until the program is terminated.
+
+.. describe:: help [runserver]
+
+    Starting with Veyon 4.11.5 this command displays help for the ``runserver`` command.

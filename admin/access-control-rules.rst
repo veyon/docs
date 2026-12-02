@@ -67,7 +67,7 @@ No user logged on
     This condition determines how a computer can be accessed when no user is logged on. For easier computer administration, it can be helpful to always be able to access a computer when no user is logged on.
 
 Local computer is already being accessed
-    If this condition is activated, the rule takes effect if there is already at least one connection to the local Veyon Service. This can be used, for example, to prevent parallel access to a computer.
+    If this condition is activated, the rule takes effect if there is already at least one connection to the local Veyon Service. This can be used, for example, to prevent parallel access to a computer. This condition is available starting with Veyon 4.9.3.
 
 Action
 ++++++
@@ -119,5 +119,5 @@ With basic knowledge of Boolean algebra, the option *Invert all conditions* can 
 Testing a ruleset
 -----------------
 
-In section :guilabel:`Computer access control` the configured ruleset can be checked with various scenarios using the :guilabel:`Test` button. In the test dialog you can enter the parameters to simulate a scenario. With the button :guilabel:`OK` the rules are processed with the given parameters and a message with the test result is displayed.
+In section :guilabel:`Computer access control` the configured ruleset can be checked with various scenarios using the :guilabel:`Test` button. In the test dialog you can enter the parameters to simulate a scenario: :guilabel:`Accessing user`, :guilabel:`Accessing computer`, :guilabel:`Local user`, :guilabel:`Local computer` and :guilabel:`Connected users`. Multiple connected users can be entered separated by commas. They are used for the conditions *Accessing user is already connected* and *Local computer is already being accessed*. With the button :guilabel:`OK` the rules are processed with the given parameters and a message with the test result is displayed.
 

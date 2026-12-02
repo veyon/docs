@@ -40,6 +40,13 @@ Bind DN
 Bind password
     In addition to the bind DN the corresponding password has to be entered.
 
+.. index:: LDAP query timeout
+
+Query timeout
+    This value specifies the number of milliseconds to wait for the result of an LDAP query. Increase this value if queries fail or return incomplete results with slow LDAP servers or large directories.
+
+    **Default:** *3000 ms*
+
 You can use the :guilabel:`Test` button to verify, whether server access is working with the supplied parameters.
 
 .. hint:: Veyon only requires read access to the LDAP directory. As an additional security measure on the LDAP server a dedicated user with read-only access to the LDAP directory can be created, e.g. "Veyon-LDAP-RO". Access to relevant attributes can be further restricted for this user.
@@ -57,7 +64,7 @@ Encryption protocol
 .. index:: TLS certificate verification
 
 TLS certificate verification
-    This setting determines how the security certificate of the LDAP server is to be checked when the encrypted connection is established. With the default setting *System defaults*, depending on the operating system, an attempt is made to verify the certificate using the root certificates installed system-wide. The Windows certificate store is not taken into account here, so that a separate CA certificate file may have to be stored. With the *Never* setting, the server certificate is not verified at all. This however allows for case man-in-the-middle attacks and should therefore only be used in exceptional cases. The *User-defined CA certificate file* setting ensures that the certificate check is performed on the basis of a specified CA certificate file.
+    This setting determines how the security certificate of the LDAP server is to be checked when the encrypted connection is established. With the default setting *System defaults*, depending on the operating system, an attempt is made to verify the certificate using the root certificates installed system-wide. The Windows certificate store is not taken into account here, so that a separate CA certificate file may have to be stored. With the *Never (insecure!)* setting, the server certificate is not verified at all. This however allows for case man-in-the-middle attacks and should therefore only be used in exceptional cases. The *User-defined CA certificate file* setting ensures that the certificate check is performed on the basis of a specified CA certificate file.
 
     **Default:** *System defaults*
 
@@ -144,7 +151,7 @@ User login name attribute
 .. index:: Group member attribute
 
 Group member attribute
-    Members of a group are listed in group objects through this attribute. The attribute is used to determine the groups a particular user is a member of. Depending on the configuration the attribute also used map computers to locations. In an OpenLDAP environment often the attribute name ``member`` is used while the name ``memberUid`` is common in Active Directories.
+    Members of a group are listed in group objects through this attribute. The attribute is used to determine the groups a particular user is a member of. Depending on the configuration the attribute also used map computers to locations. In an OpenLDAP environment often the attribute name ``memberUid`` or ``member`` is used while the name ``member`` is common in Active Directories.
 
 .. index:: Computer display name attribute
 
@@ -155,7 +162,7 @@ Computer display name attribute
 
 .. index:: Computer host name attribute, LDAP computer object
 
-Computer host name attribute
+Computer hostname attribute
     This attribute must hold the DNS name of the computer. It is used to determine the LDAP computer object associated with a particular computer hostname. In an OpenLDAP environment often the attribute name ``name`` is used while the name ``dNSHostName`` is common in Active Directories.
 
 .. index:: Fully qualified domain names
@@ -228,6 +235,13 @@ Query nested user groups (supported by AD only)
 
     **Default:** *disabled*
 
+.. index:: User groups attribute
+
+Query user groups from user attribute
+    Starting with Veyon 4.11.4 the groups of a user can alternatively be read from an attribute of the user object (e.g. ``memberOf``) instead of querying the member attributes of the group objects. If this option is enabled, the name of the attribute has to be entered in the input field next to it. The values of this attribute are then used as user groups.
+
+    **Default:** *disabled*
+
 Map container/OU structure 1:1 to locations
 	When using the :ref:`LDAPComputerLocations` option *Computer containers or OUs*, all containers/OUs are shown in a flat list per default. If instead the original container/OU structure should be displayed, simply enable this option.
 
@@ -238,7 +252,7 @@ Group member identification
 
 The content of the group membership attributes varies across different LDAP implementations. While in Active Directory the *distinguished name (DN)* of an object is stored in the member attribute, OpenLDAP usually stores the user login name (``uid`` or similar) or the computer name. In order for Veyon to use the correct value for querying groups of a user or computer, the appropriate setting must be chosen here.
 
-Distinguished name (Samba/AD)
+Distinguished name (Samba/AD/FreeIPA)
     This option has to be chosen, if the distinguished name (DN) of an object is stored in a member attribute of the group. Usually Samba and AD server use this scheme.
 
 Configured attribute for user login name or computer hostname (OpenLDAP)
@@ -274,7 +288,7 @@ Integration tests
 
 .. index:: LDAP integration tests
 
-The integration tests can be used to check the LDAP integration as a whole. The buttons allow various tests to be performed. All tests should be successful and provide valid results before the LDAP connection is used in production.
+The integration tests can be used to check the LDAP integration as a whole. The buttons allow various tests to be performed, e.g. :guilabel:`List all user groups`, :guilabel:`List all groups of a user`, :guilabel:`List all locations`, :guilabel:`List all computers at a specific location`, :guilabel:`Get computer object by IP address` and :guilabel:`List all groups of a computer`. All tests should be successful and provide valid results before the LDAP connection is used in production.
 
 
 Using LDAP backends

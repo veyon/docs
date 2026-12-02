@@ -2,25 +2,25 @@
 # Copyright (C) 2017-2026, Veyon Solutions
 # This file is distributed under the same license as the Veyon package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-# 
+#
 # Translators:
 # Arkadiusz Misiak <lareq@o2.pl>, 2020
 # Dariusz Koryto <dariusz@koryto.eu>, 2025
 # Tobias Junghans, 2026
-# 
+#
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Veyon 4.10.4\n"
+"Project-Id-Version: Veyon 4.11.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-29 08:59+0200\n"
+"POT-Creation-Date: 2026-11-28 00:07+0100\n"
 "PO-Revision-Date: 2019-03-21 09:30+0000\n"
 "Last-Translator: Tobias Junghans, 2026\n"
 "Language-Team: Polish (https://app.transifex.com/veyon-solutions/teams/65452/pl/)\n"
+"Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: pl\n"
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
 msgid "Veyon Documentation"
@@ -30,7 +30,7 @@ msgid "Online documentation"
 msgstr "Dokumentacja online"
 
 msgid "PDF download"
-msgstr "Pobierz plik PDF"
+msgstr "Pobieranie pliku PDF"
 
 msgid ""
 "`Veyon Administrator Manual PDF "
@@ -57,7 +57,7 @@ msgid "`Chinese <https://docs.veyon.io/zh/latest/>`_"
 msgstr "`Chiński <https://docs.veyon.io/zh/latest/>`_"
 
 msgid "`Chinese (Taiwan) <https://docs.veyon.io/zh_TW/latest/>`_"
-msgstr "`Chiński (Tajwan)<https://docs.veyon.io/zh_TW/latest/>`_"
+msgstr "`Chiński (Tajwan) <https://docs.veyon.io/zh_TW/latest/>`_"
 
 msgid "`Czech <https://docs.veyon.io/cs/latest/>`_"
 msgstr "`Czeski <https://docs.veyon.io/cs/latest/>`_"
@@ -99,10 +99,10 @@ msgid "`Serbian <https://docs.veyon.io/sr/latest/>`_"
 msgstr "`Serbski <https://docs.veyon.io/sr/latest/>`_"
 
 msgid "`Swedish <https://docs.veyon.io/sv/latest/>`_"
-msgstr ""
+msgstr "`Szwedzki <https://docs.veyon.io/sv/latest/>`_"
 
 msgid "`Turkish <https://docs.veyon.io/tr/latest/>`_"
-msgstr ""
+msgstr "`Turecki <https://docs.veyon.io/tr/latest/>`_"
 
 msgid "`Ukrainian <https://docs.veyon.io/uk/latest/>`_"
 msgstr "`Ukraiński <https://docs.veyon.io/uk/latest/>`_"

@@ -14,10 +14,14 @@ Usually the computer thumbnails in the monitoring view are updated once a second
 What happens if I accidentally close the Veyon Master application window?
 -------------------------------------------------------------------------
 
-Any active functions such as demo mode or screen lock are stopped when the program is closed. However, you can simply reopen the program and activate the mode again if necessary.
+If a mode such as demo mode or screen lock has been activated for all computers via the toolbar, Veyon Master cannot be closed. Instead a message asks you to stop the active feature first. All other active functions, e.g. modes activated for individual computers via the context menu, are stopped when the program is closed. However, you can simply reopen the program and activate the mode again if necessary.
 
 How can I broadcast the screen of a student to all other screens?
 -----------------------------------------------------------------
 
-If you want to transfer a student's screen instead of your own screen in demo mode, first activate demo mode for all computers. Then stop demo mode for the student to be performing the demo using the context menu. Finally open the remote view for the students computer. This will transfer the remote view window - and therefore the student's screen - to all other computers.
+Select the student's computer in the monitoring view, open the demo menu and click :guilabel:`Share selected user's screen in fullscreen mode` or :guilabel:`Share selected user's screen in a window`. The screen of the selected computer is then broadcasted to all other computers. See section :ref:`DemoMode` for details.
 
+Why are my students asked to enter their names?
+-----------------------------------------------
+
+Your administrator has configured the identification of users in guest sessions. Users logged on with a guest account are asked to enter their names, which are then displayed in the monitoring view. If a name has been entered incorrectly, use the :ref:`Identify users <IdentifyUsers>` feature to ask the users again.

@@ -26,7 +26,7 @@ copyright = '2017-2026, Veyon Solutions'
 author = 'Veyon Community'
 
 title = os.getenv('TITLE', 'Veyon Documentation')
-version = os.getenv('VERSION', '4.11.5')
+version = os.getenv('VERSION', '4.11.6')
 # The full version, including alpha/beta/rc tags.
 release = version
 
@@ -48,6 +48,7 @@ html_static_path = ['_static']
 
 def setup(app):
 	app.add_css_file("theme_overrides.css")
+	app.add_js_file("a11y.js")
 
 
 # -- Options for LaTeX output ---------------------------------------------

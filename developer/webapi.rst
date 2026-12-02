@@ -1,3 +1,5 @@
+.. _WebAPI:
+
 Veyon WebAPI
 ============
 
@@ -9,6 +11,58 @@ Veyon 4.5 and newer feature a new WebAPI plugin. This plugin offers a RESTful AP
 While running the WebAPI server locally can be beneficial in terms of performance, it requires the deployment of individual SSL certificates on all computers.
 
 The WebAPI plugins also offers a CLI module, so the WebAPI server can be run standalone easily via ``veyon-cli webapi runserver``.
+
+Configuration
+-------------
+
+The WebAPI server is configured on the configuration page :guilabel:`Web API` in the Veyon Configurator. If :guilabel:`Enable WebAPI server` is enabled, the WebAPI server is started by the Veyon Service.
+
+.. list-table::
+  :widths: auto
+  :header-rows: 1
+
+  * - Setting
+    - Configuration key
+    - Default
+  * - :guilabel:`Enable WebAPI server`
+    - ``WebAPI/HttpServerEnabled``
+    - disabled
+  * - :guilabel:`Network port`
+    - ``WebAPI/HttpServerPort``
+    - 11080
+  * - :guilabel:`Lifetime`
+    - ``WebAPI/ConnectionLifetime``
+    - 3 h
+  * - :guilabel:`Idle timeout`
+    - ``WebAPI/ConnectionIdleTimeout``
+    - 60 s
+  * - :guilabel:`Authentication timeout`
+    - ``WebAPI/ConnectionAuthenticationTimeout``
+    - 15 s
+  * - :guilabel:`Maximum number of open connections`
+    - ``WebAPI/ConnectionLimit``
+    - 32
+  * - :guilabel:`Use HTTPS with TLS 1.3 instead of HTTP`
+    - ``WebAPI/HttpsEnabled``
+    - disabled
+  * - :guilabel:`TLS certificate file`
+    - ``WebAPI/TlsCertificateFile``
+    - <empty>
+  * - :guilabel:`TLS private key file`
+    - ``WebAPI/TlsPrivateKeyFile``
+    - <empty>
+
+.. rubric:: HTTPS
+
+* When HTTPS is enabled, the WebAPI server only accepts connections using TLS 1.3 or newer.
+* The certificate file must contain the server certificate in PEM format and may additionally contain intermediate certificates, which are sent to clients as a full certificate chain (Veyon 4.11.6 or newer).
+* The private key file must contain an RSA, EC or DH private key in PEM format which matches the certificate. Otherwise the TLS setup fails.
+* Starting with Veyon 4.11.1 the WebAPI server is not started at all if HTTPS is enabled but the TLS setup fails. The reason is written to the log file.
+* With Veyon builds based on Qt 6.8 or newer HTTPS did not work up to Veyon 4.11.5. This has been fixed in Veyon 4.11.6.
+
+.. rubric:: Logging
+
+Starting with Veyon 4.11.5 credentials, connection UIDs and feature arguments of requests are not written to the log files.
 
 The following sections describe all supported API calls.
 
@@ -73,6 +127,15 @@ Connection management & authentication
 * Idle (inactive) connections are closed automatically after 60 s per default (configurable through the WebAPI/ConnectionIdleTimeout setting)
 * Unauthenticated connections are closed automatically after 15 s per default (configurable through the WebAPI/ConnectionAuthenticationTimeout setting)
 * Authenticated connections have a limited lifetime and are closed automatically after 3 hours per default (configurable through the WebAPI/ConnectionLifetime setting)
+* The number of open connections is limited to 32 per default (configurable through the WebAPI/ConnectionLimit setting). If the limit is reached, further authentication requests fail with error ``ConnectionLimitReached``
+
+.. rubric:: Get state of host
+
+* URL: /api/v1/hoststate/<HOST>
+* Method: **GET**
+* Response: ``{ "state": "online" }`` if the Veyon Server on the host is reachable, ``{ "state": "down" }`` if the host is not reachable at all
+* If the Veyon Server is not reachable but the host replies to ping requests, the plain text ``up`` is returned instead of a JSON object
+* No authentication is required
 
 .. rubric:: Get authentication methods supported by host
 
@@ -132,9 +195,11 @@ Framebuffer
 
 * URL: /api/v1/framebuffer?format=[png|jpeg]&compression=[1-9]&quality=[1-100]&width=NNNN&height=NNNN
 * Method: **GET**
+* Headers: ``{ Connection-Uid: <CONNECTION-UID> }``
 * ``format``
     - Optional
     - Defaults to ``png``
+    - Other image formats supported by Qt can be used as well, otherwise the error ``UnsupportedImageFormat`` is returned
 * ``compression``
     - Optional
     - Used for the PNG format only
@@ -160,7 +225,7 @@ Feature control
 * URL: /api/v1/feature
 * Method: **GET**
 * Headers: ``{ Connection-Uid: <CONNECTION-UID> }``
-* Response: ``[ <FEATURE OBJECTS> ]``
+* Response: ``[ { "name": "<NAME>", "uid": "<FEATURE-UID>", "parentUid": "<PARENT-FEATURE-UID>", "active": [true/false] }, ... ]``
 
 .. rubric:: Start or stop feature
 
@@ -228,12 +293,14 @@ Available features
     - ``{ "text": "..." }``
 
 * A demo token is an arbitrary ASCII string (e.g. base64-encoded random data) with a recommended length of at least 16 bytes
+* Starting with Veyon 4.11.6 rich text in text messages is sanitized: only a limited set of formatting tags and only ``http``, ``https`` and ``mailto`` links are allowed, and the length of the text is limited
 
 User information
 ----------------
 
 * URL: /api/v1/user
 * Method: **GET**
+* Headers: ``{ Connection-Uid: <CONNECTION-UID> }``
 * Response: ``{ "login": "<USER-LOGIN-NAME>", "fullName", "<FULL-NAME-OF-USER>" }``
 * If no user is logged on, the ``login`` and ``fullName`` fields are empty
 
@@ -242,6 +309,7 @@ Session information
 
 * URL: /api/v1/session
 * Method: **GET**
+* Headers: ``{ Connection-Uid: <CONNECTION-UID> }``
 * Response: ``{ "sessionId": <SESSION-ID>, "sessionUptime", <SESSION-UPTIME-IN-SECONDS>, "sessionClientAddress": "<ADDRESS-OF-SESSION-CLIENT>", "sessionClientName": "<SESSION-CLIENT-NAME>", "sessionHostName": "<NAME-OF-SESSION-HOST>" }``
     - ``sessionId`` - an integer representing the session ID assigned by the Veyon Service - to be used as offset to the server ports to access the corresponding session server
     - ``sessionUptime`` - the number of seconds that elapsed since the session has been opened (e.g. user logon time)

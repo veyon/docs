@@ -10,9 +10,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Veyon 4.10.4\n"
+"Project-Id-Version: Veyon 4.11.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-29 08:59+0200\n"
+"POT-Creation-Date: 2026-11-28 00:07+0100\n"
 "PO-Revision-Date: 2019-03-21 09:30+0000\n"
 "Last-Translator: Tobias Junghans, 2026\n"
 "Language-Team: Czech (https://app.transifex.com/veyon-solutions/teams/65452/cs/)\n"
@@ -36,9 +36,9 @@ msgid ""
 "<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-admin-manual-"
 "en_4.11.0.pdf>`_"
 msgstr ""
-"`Příručka pro správu Veyon v "
-"PDF<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-admin-"
-"manual-cs_4.11.0.pdf>`_"
+"`Příručka pro správu Veyon v PDF "
+"<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-admin-manual-"
+"cs_4.11.0.pdf>`_"
 
 msgid ""
 "`Veyon User Manual PDF "
@@ -50,58 +50,58 @@ msgstr ""
 "cs_4.11.0.pdf>`_"
 
 msgid "Other languages"
-msgstr ""
+msgstr "Ostatní jazyky"
 
 msgid "`Chinese <https://docs.veyon.io/zh/latest/>`_"
-msgstr ""
+msgstr "`Čínština <https://docs.veyon.io/zh/latest/>`_"
 
 msgid "`Chinese (Taiwan) <https://docs.veyon.io/zh_TW/latest/>`_"
-msgstr ""
+msgstr "`Čínština (Tchaj-wan) <https://docs.veyon.io/zh_TW/latest/>`_"
 
 msgid "`Czech <https://docs.veyon.io/cs/latest/>`_"
-msgstr ""
+msgstr "`Čeština <https://docs.veyon.io/cs/latest/>`_"
 
 msgid "`Dutch <https://docs.veyon.io/nl/latest/>`_"
-msgstr ""
+msgstr "`Nizozemština <https://docs.veyon.io/nl/latest/>`_"
 
 msgid "`Spanish <https://docs.veyon.io/es/latest/>`_"
-msgstr ""
+msgstr "`Španělština <https://docs.veyon.io/es/latest/>`_"
 
 msgid "`Estonian <https://docs.veyon.io/et/latest/>`_"
-msgstr ""
+msgstr "`Estonština <https://docs.veyon.io/et/latest/>`_"
 
 msgid "`French <https://docs.veyon.io/fr/latest/>`_"
-msgstr ""
+msgstr "`Francouzština <https://docs.veyon.io/fr/latest/>`_"
 
 msgid "`German <https://docs.veyon.io/de/latest/>`_"
-msgstr ""
+msgstr "`Němčina <https://docs.veyon.io/de/latest/>`_"
 
 msgid "`Hungarian <https://docs.veyon.io/hu/latest/>`_"
-msgstr ""
+msgstr "`Maďarština <https://docs.veyon.io/hu/latest/>`_"
 
 msgid "`Italian <https://docs.veyon.io/it/latest/>`_"
-msgstr ""
+msgstr "`Italština <https://docs.veyon.io/it/latest/>`_"
 
 msgid "`Lithuanian <https://docs.veyon.io/lt/latest/>`_"
-msgstr ""
+msgstr "`Litevština <https://docs.veyon.io/lt/latest/>`_"
 
 msgid "`Polish <https://docs.veyon.io/pl/latest/>`_"
-msgstr ""
+msgstr "`Polština <https://docs.veyon.io/pl/latest/>`_"
 
 msgid "`Russian <https://docs.veyon.io/ru/latest/>`_"
-msgstr ""
+msgstr "`Ruština <https://docs.veyon.io/ru/latest/>`_"
 
 msgid "`Slovenian <https://docs.veyon.io/sl/latest/>`_"
-msgstr ""
+msgstr "`Slovinština <https://docs.veyon.io/sl/latest/>`_"
 
 msgid "`Serbian <https://docs.veyon.io/sr/latest/>`_"
-msgstr ""
+msgstr "`Srbština <https://docs.veyon.io/sr/latest/>`_"
 
 msgid "`Swedish <https://docs.veyon.io/sv/latest/>`_"
-msgstr ""
+msgstr "`Švédština <https://docs.veyon.io/sv/latest/>`_"
 
 msgid "`Turkish <https://docs.veyon.io/tr/latest/>`_"
-msgstr ""
+msgstr "`Turečtina <https://docs.veyon.io/tr/latest/>`_"
 
 msgid "`Ukrainian <https://docs.veyon.io/uk/latest/>`_"
-msgstr ""
+msgstr "`Ukrajinština <https://docs.veyon.io/uk/latest/>`_"

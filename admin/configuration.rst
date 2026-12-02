@@ -6,6 +6,7 @@ Configuration
 To begin with the setup, start the Veyon Configurator if this has not already been done automatically after the installation. With this program a local Veyon installation can be set up and customized. The graphical user interface is divided into different topic- or component-related configuration pages. Depending on the installed plugins there may be additional configuration pages.
 
 .. image:: images/configurator.png
+   :alt: Veyon Configurator window with the list of configuration pages on the left and the settings of the Master page on the right
    :scale: 75 %
    :align: center
 
@@ -87,6 +88,8 @@ Key management
 .. index:: Key pair
 
 In order to use the key file authentication, first a key pair consisting of a public and a private key has to be created. The configuration page :ref:`RefAuthenticationKeys` is available for this purpose. A new key pair is generated via the :guilabel:`Create key pair` button. A short, concise term such as ``teacher`` should be chosen as the name. Then an access group must be set for both private and public keys. Only users who are to be allowed to access computers using Veyon Master should be member of the access group set for private keys. The public key should be assigned to a global access group so that the key is readable for all users and the operating system.
+
+.. note:: Starting with Veyon 4.11.5 private keys created or imported on Windows are only readable for the user who created or imported them (usually the administrator) and for administrators until an access group is set. Without an access group teachers can't use the private key and therefore can't access other computers. The access group can also be set via the :ref:`CommandLineInterface` using ``veyon-cli authkeys setaccessgroup``.
 
 Once key file authentication is set up and working with one client computer, the keys can also be transferred to a shared network drive and the :ref:`RefKeyFileDirectories` can be changed accordingly. On the client computers only the Veyon configuration has to be imported, while the key files do not have to be imported manually.
 

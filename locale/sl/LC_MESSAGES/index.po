@@ -1,0 +1,106 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2017-2026, Veyon Solutions
+# This file is distributed under the same license as the Veyon package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# 
+# Translators:
+# Tobias Junghans, 2026
+# 
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Veyon 4.11.5\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 00:07+0100\n"
+"PO-Revision-Date: 2019-03-21 09:30+0000\n"
+"Last-Translator: Tobias Junghans, 2026\n"
+"Language-Team: Slovenian (https://app.transifex.com/veyon-solutions/teams/65452/sl/)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: sl\n"
+"Plural-Forms: nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);\n"
+
+msgid "Veyon Documentation"
+msgstr "Dokumentacija Veyon"
+
+msgid "Online documentation"
+msgstr "Spletna dokumentacija"
+
+msgid "PDF download"
+msgstr "Prenos PDF"
+
+msgid ""
+"`Veyon Administrator Manual PDF "
+"<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-admin-manual-"
+"en_4.11.0.pdf>`_"
+msgstr ""
+"`Priročnik za skrbnike Veyon (PDF) "
+"<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-admin-manual-"
+"en_4.11.0.pdf>`_"
+
+msgid ""
+"`Veyon User Manual PDF "
+"<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-user-manual-"
+"en_4.11.0.pdf>`_"
+msgstr ""
+"`Uporabniški priročnik Veyon (PDF) "
+"<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-user-manual-"
+"en_4.11.0.pdf>`_"
+
+msgid "Other languages"
+msgstr "Drugi jeziki"
+
+msgid "`Chinese <https://docs.veyon.io/zh/latest/>`_"
+msgstr "`Kitajščina <https://docs.veyon.io/zh/latest/>`_"
+
+msgid "`Chinese (Taiwan) <https://docs.veyon.io/zh_TW/latest/>`_"
+msgstr "`Kitajščina (Tajvan) <https://docs.veyon.io/zh_TW/latest/>`_"
+
+msgid "`Czech <https://docs.veyon.io/cs/latest/>`_"
+msgstr "`Češčina <https://docs.veyon.io/cs/latest/>`_"
+
+msgid "`Dutch <https://docs.veyon.io/nl/latest/>`_"
+msgstr "`Nizozemščina <https://docs.veyon.io/nl/latest/>`_"
+
+msgid "`Spanish <https://docs.veyon.io/es/latest/>`_"
+msgstr "`Španščina <https://docs.veyon.io/es/latest/>`_"
+
+msgid "`Estonian <https://docs.veyon.io/et/latest/>`_"
+msgstr "`Estonščina <https://docs.veyon.io/et/latest/>`_"
+
+msgid "`French <https://docs.veyon.io/fr/latest/>`_"
+msgstr "`Francoščina <https://docs.veyon.io/fr/latest/>`_"
+
+msgid "`German <https://docs.veyon.io/de/latest/>`_"
+msgstr "`Nemščina <https://docs.veyon.io/de/latest/>`_"
+
+msgid "`Hungarian <https://docs.veyon.io/hu/latest/>`_"
+msgstr "`Madžarščina <https://docs.veyon.io/hu/latest/>`_"
+
+msgid "`Italian <https://docs.veyon.io/it/latest/>`_"
+msgstr "`Italijanščina <https://docs.veyon.io/it/latest/>`_"
+
+msgid "`Lithuanian <https://docs.veyon.io/lt/latest/>`_"
+msgstr "`Litovščina <https://docs.veyon.io/lt/latest/>`_"
+
+msgid "`Polish <https://docs.veyon.io/pl/latest/>`_"
+msgstr "`Poljščina <https://docs.veyon.io/pl/latest/>`_"
+
+msgid "`Russian <https://docs.veyon.io/ru/latest/>`_"
+msgstr "`Ruščina <https://docs.veyon.io/ru/latest/>`_"
+
+msgid "`Slovenian <https://docs.veyon.io/sl/latest/>`_"
+msgstr "`Slovenščina <https://docs.veyon.io/sl/latest/>`_"
+
+msgid "`Serbian <https://docs.veyon.io/sr/latest/>`_"
+msgstr "`Srbščina <https://docs.veyon.io/sr/latest/>`_"
+
+msgid "`Swedish <https://docs.veyon.io/sv/latest/>`_"
+msgstr "`Švedščina <https://docs.veyon.io/sv/latest/>`_"
+
+msgid "`Turkish <https://docs.veyon.io/tr/latest/>`_"
+msgstr "`Turščina <https://docs.veyon.io/tr/latest/>`_"
+
+msgid "`Ukrainian <https://docs.veyon.io/uk/latest/>`_"
+msgstr "`Ukrajinščina <https://docs.veyon.io/uk/latest/>`_"

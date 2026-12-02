@@ -1,0 +1,20 @@
+{#- Accessibility additions on top of sphinx_rtd_theme:
+    skip link, a real button for the mobile menu, a skip target around the content. -#}
+{% extends "!layout.html" %}
+
+{%- block extrabody %}
+  <a class="skip-link" href="#main-content"
+     data-label-version="{{ _('Version') }}"
+     data-label-language="{{ _('Language') }}">{{ _('Skip to main content') }}</a>
+{%- endblock %}
+
+{%- block mobile_nav %}
+          <button type="button" data-toggle="wy-nav-top" class="fa fa-bars nav-toggle" aria-label="{{ _('Navigation menu') }}" aria-expanded="false"></button>
+          <a href="{{ pathto(master_doc) }}">{{ project }}</a>
+{%- endblock %}
+
+{%- block document %}
+           <div id="main-content" tabindex="-1">
+           {{ super() }}
+           </div>
+{%- endblock %}

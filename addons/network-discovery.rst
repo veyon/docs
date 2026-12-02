@@ -12,11 +12,12 @@ The Veyon Network Discovery add-on extends Veyon Master to scan configured netwo
 Initial setup
 -------------
 
-First of all the Veyon Add-ons package needs to be installed. Make sure to download and install the version corresponding to your Veyon installation, i.e. Veyon 4.9.1 requires Veyon Add-ons 4.9.1 while for Veyon 4.8.3 you need to install version 4.8.3 of the add-ons. Please refer to :ref:`DeployingAddons` for further information.
+First of all the Veyon Add-ons package needs to be installed. Make sure to download and install the version corresponding to your Veyon installation, i.e. the version numbers of Veyon and Veyon Add-ons have to match exactly (e.g. Veyon 4.11.6 requires Veyon Add-ons 4.11.6). Please refer to :ref:`DeployingAddons` for further information.
 
 After the installation has completed, you'll see some new configuration pages in the Veyon Configurator program. One of them is called :guilabel:`Network discovery` and allows to set up the add-on:
 
 .. figure:: images/network-discovery-configuration.png
+   :alt: Veyon Configurator page "Network discovery" with the sections "Mode", "Network ranges", "Sessions", "Options", "Computer names" and "Locations"
    :class: image-drop-shadow
    :align: center
 
@@ -25,36 +26,52 @@ After the installation has completed, you'll see some new configuration pages in
 You can start with the default settings if the subnet of the computer is small enough, i.e. the IPv4 prefix is ``/24`` or the subnet mask is ``255.255.255.0``. For larger subnets it's recommended to change the mode to :guilabel:`Scan network ranges` and add a group with a network range for testing (adopt the IP addresses to your environment):
 
 .. figure:: images/network-discovery-large-subnet-test.png
+   :alt: Mode "Scan network ranges" selected and a network range from 10.0.2.10 to 10.0.2.100 entered for the group "Clients"
    :class: image-drop-shadow
    :align: center
 
    Only scan subnet of larger network
 
+Enter the first and last address of each network range. Alternatively you can enter a subnet in CIDR notation (e.g. ``192.168.1.0/24``) as first address. Network ranges with more than 65536 addresses (i.e. larger than ``/16``) are skipped. In the mode :guilabel:`Scan custom subnet`, subnets larger than ``/16`` are limited to the ``/16`` subnet of the given address.
+
+When scanning the subnets of the local computer, the option :guilabel:`Exclude network interfaces of virtual machines and containers` skips the subnets of virtual network interfaces (e.g. Docker, libvirt, VirtualBox, VMware, Hyper-V default switch or WSL). Loopback, link-local and IPv6 addresses are never scanned.
+
+Besides :guilabel:`Scan all subnets of computer` (default) and :guilabel:`Scan network ranges`, the mode :guilabel:`Scan custom subnet` allows scanning a single subnet entered in CIDR notation. The option :guilabel:`Exclude network interfaces of virtual machines and containers` is available since Veyon Add-ons 4.11.6, disabled by default and only effective in the mode :guilabel:`Scan all subnets of computer`.
+
+Starting with Veyon Add-ons 4.11.6 a network range may contain at most 65536 addresses. Invalid or too large network ranges are highlighted in the table and skipped when scanning (log message ``skipping invalid network range``). If no addresses are left to scan, the log message ``no addresses to scan - please check the network discovery configuration`` is written.
+
 Finally, the network object directory backend needs to be changed to *Network discovery* so that Veyon Master actually uses the Network Discovery add-on.
 
 .. figure:: images/network-discovery-backend.png
+   :alt: Veyon Configurator page "General" with the network object directory backend set to "Network discovery"
    :class: image-drop-shadow
    :align: center
 
    Change network object directory backend to Network Discovery
 
-Now you can start Veyon Master and should see the computers in your network running a Veyon Server. Depending on the size of the subnet or network range(s), the initial scan process might take a while (up to 1-2 minutes in the worst case).
+Now you can start Veyon Master and should see the computers in your network running a Veyon Server. Only computers actually responding with the Veyon protocol are shown, i.e. other services listening on the same port are ignored. Depending on the size of the subnet or network range(s), the initial scan process might take a while (up to 1-2 minutes in the worst case).
 
 Options
 -------
 
 After you have configured the desired subnets or network ranges, you can start tweaking the options for scanning computers to decrease the initial scan duration.
 
-In most cases you can increase the number of :guilabel:`parallel scans` to 100–300. Veyon Master opens the specified number of TCP connections in parallel so make sure to not exhaust the resources of the computer or per-process resource limits set by the operating system.
+In most cases you can increase the number of :guilabel:`parallel scans` up to the maximum of 100. Veyon Master opens the specified number of TCP connections in parallel so make sure to not exhaust the resources of the computer or per-process resource limits set by the operating system.
 
-If all computers are on the same LAN (i.e. ping times of usually less than 1 ms) you can also decrease the :guilabel:`scan timeout` to 25–100 ms. Each computer responding within that timeout is shown in Veyon Master.
+If all computers are on the same LAN (i.e. ping times of usually less than 1 ms) you can also decrease the :guilabel:`scan timeout` down to the minimum of 100 ms. The timeout applies to establishing the connection as well as to receiving the response of the Veyon Server. Each computer responding within that timeout is shown in Veyon Master.
 
-With a scan timeout of 25 ms and 250 parallel scans Veyon is able to scan ``25*250=6250`` computers per second. Using this formula you can easily calculate the ideal settings for your environment such that Veyon Master does not require too long for scanning while still detecting all computers reliably.
+With a scan timeout of 100 ms and 100 parallel scans Veyon is able to scan up to ``100/0.1s=1000`` computers per second (parallel scans divided by scan timeout in seconds), i.e. a ``/22`` network range with about 1000 addresses is scanned in roughly one second. Using this formula you can easily calculate the ideal settings for your environment such that Veyon Master does not require too long for scanning while still detecting all computers reliably.
+
+The default values are 25 parallel scans and a scan timeout of 1000 ms.
+
+With the :guilabel:`Retain time` setting, computers which are no longer found by a scan (e.g. because of a temporary network problem) remain visible in Veyon Master for the specified time. The default value of *0 s* removes them immediately.
 
 Sessions
 --------
 
-One typical use case of the Network Discovery add-on are environments with remote desktop servers running sessions which should be monitored using Veyon. Since these sessions are dynamic, it's hard to use statically configured hosts (even though optional port numbers can be specified). Instead you can simply enable the option :guilabel:`Scan sessions on all computers` and specify a limit – typically the maximum number of concurrent sessions on the server. Optionally it's possible to exclude the first session since often it's the local console session of the server at which only administrators log in or the primary login screen is visible.
+One typical use case of the Network Discovery add-on are environments with remote desktop servers running sessions which should be monitored using Veyon. Since these sessions are dynamic, it's hard to use statically configured hosts (even though optional port numbers can be specified). Instead you can simply enable the option :guilabel:`Scan (e.g. remote desktop) sessions on all computers` and specify a limit – typically the maximum number of concurrent sessions on the server. Optionally it's possible to exclude the first session since often it's the local console session of the server at which only administrators log in or the primary login screen is visible.
+
+In the Veyon Configurator these options are labeled :guilabel:`Scan (e.g. remote desktop) sessions on all computers`, :guilabel:`Session scan limit` (default: 32, maximum: 99) and :guilabel:`Exclude first (e.g. console) session`. For each discovered computer, the ports following the Veyon Server port (one per session) are scanned additionally. The discovered sessions inherit the address and location of the server.
 
 Computer names
 --------------
@@ -78,9 +95,9 @@ Environment variable
 Registry key
 	Select this option to use the value of a registry key as computer name. The registry is read in the context of the logged in user so either a key in ``HKEY_CURRENT_USER`` or any other globally readable key can be read from.
 
-.. note:: For all data sources except for :guilabel:`IP address` and :guilabel:`DNS name` Network Discovery establishes temporary connections to all discovered computers to obtain the configured property. This slows down the scanning process and sligtly increases CPU load on the hosts while being scanned.
+.. note:: For all data sources except for :guilabel:`IP address` and :guilabel:`DNS name (reverse lookup)` Network Discovery establishes temporary connections to all discovered computers to obtain the configured property. This slows down the scanning process and slightly increases CPU load on the hosts while being scanned.
 
-Optionally computers whose names can't be resolved can be excluded from being shown in Veyon Master.
+Computers whose names can't be resolved are shown with their IP address. Optionally these computers can be excluded from being shown in Veyon Master.
 
 Locations
 ---------
@@ -124,7 +141,9 @@ Advanced settings
 In the :guilabel:`Advanced` view mode several options for fine-tuning the behavior are available:
 
 Property for generating persistent network object IDs
-	Per default Veyon calculates unique internal IDs for each network object based on multiple information such as hostname, computer name etc. These IDs are used when saving and loading custom computer positions in Veyon Master. In order to use fixed positions for computers based on their host or computer name (especially if the computer name is configured to equal e.g. the user name), you can choose the corresponding option.
+	Per default Veyon calculates unique internal IDs for each network object based on multiple information such as hostname, computer name etc. These IDs are used when saving and loading custom computer positions in Veyon Master. In order to use fixed positions for computers based on their host or computer name (especially if the computer name is configured to equal e.g. the user name), you can choose the corresponding option. When using the computer name, the computer names have to be unique across all locations, otherwise the host address is used for duplicate names.
+
+	.. note:: Since Veyon Add-ons 4.11.6 the persistent IDs are generated differently to avoid duplicate IDs. Custom computer positions saved with previous versions may therefore have to be arranged again.
 
 Data retrieval timeout
 	This setting influences the maximum time Network Discovery waits to obtain the computer name via DNS or to query certain session-related characteristics from a remote computer.
@@ -136,6 +155,13 @@ Command line interface
 
 The CLI module ``networkdiscovery`` allows scanning for computers at the command line:
 
-.. describe:: scan [<SUBNET>]
+.. describe:: scan [<SUBNET>] [details]
 
-    This command scans either the subnets of the local host or the specified subnets for computers running the Veyon Server.
+    This command scans either all subnets of the local host or the specified subnet (in CIDR notation, e.g. ``192.168.1.0/24``) for computers running the Veyon Server. With the ``details`` argument, name, address, port and locations of all discovered computers are printed. The arguments can be specified in any order.
+
+.. note:: The ``scan`` command requires a valid license. Without a subnet argument, the subnets of the local host are scanned independent of the configured mode.
+
+Demo mode
+---------
+
+Without a valid license, Network Discovery works in demo mode: 5 minutes after Veyon Master has been started, the discovered computers are removed, no more scans are performed and a corresponding message is shown. With a valid license, at most the number of computers covered by the license is shown.

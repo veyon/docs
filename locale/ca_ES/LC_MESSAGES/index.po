@@ -5,15 +5,16 @@
 # 
 # Translators:
 # Joan Montané, 2021
+# Tobias Junghans, 2026
 # 
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Veyon 4.10.4\n"
+"Project-Id-Version: Veyon 4.11.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-29 08:59+0200\n"
+"POT-Creation-Date: 2026-11-28 00:07+0100\n"
 "PO-Revision-Date: 2019-03-21 09:30+0000\n"
-"Last-Translator: Joan Montané, 2021\n"
+"Last-Translator: Tobias Junghans, 2026\n"
 "Language-Team: Catalan (Spain) (https://app.transifex.com/veyon-solutions/teams/65452/ca_ES/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -35,12 +36,18 @@ msgid ""
 "<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-admin-manual-"
 "en_4.11.0.pdf>`_"
 msgstr ""
+"`Manual de l'administrador del Veyon en PDF "
+"<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-admin-manual-"
+"en_4.11.0.pdf>`_"
 
 msgid ""
 "`Veyon User Manual PDF "
 "<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-user-manual-"
 "en_4.11.0.pdf>`_"
 msgstr ""
+"`Manual de l'usuari del Veyon en PDF "
+"<https://github.com/veyon/docs/releases/download/v4.11.0/veyon-user-manual-"
+"en_4.11.0.pdf>`_"
 
 msgid "Other languages"
 msgstr "Altres llengües"
@@ -91,10 +98,10 @@ msgid "`Serbian <https://docs.veyon.io/sr/latest/>`_"
 msgstr "`Serbi <https://docs.veyon.io/sr/latest/>`_"
 
 msgid "`Swedish <https://docs.veyon.io/sv/latest/>`_"
-msgstr ""
+msgstr "`Suec <https://docs.veyon.io/sv/latest/>`_"
 
 msgid "`Turkish <https://docs.veyon.io/tr/latest/>`_"
-msgstr ""
+msgstr "`Turc <https://docs.veyon.io/tr/latest/>`_"
 
 msgid "`Ukrainian <https://docs.veyon.io/uk/latest/>`_"
 msgstr "`Ucraïnès <https://docs.veyon.io/uk/latest/>`_"

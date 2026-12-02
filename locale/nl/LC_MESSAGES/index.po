@@ -11,9 +11,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Veyon 4.10.4\n"
+"Project-Id-Version: Veyon 4.11.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-29 08:59+0200\n"
+"POT-Creation-Date: 2026-11-28 00:07+0100\n"
 "PO-Revision-Date: 2019-03-21 09:30+0000\n"
 "Last-Translator: Tobias Junghans, 2026\n"
 "Language-Team: Dutch (https://app.transifex.com/veyon-solutions/teams/65452/nl/)\n"
@@ -54,19 +54,19 @@ msgid "Other languages"
 msgstr "Andere talen"
 
 msgid "`Chinese <https://docs.veyon.io/zh/latest/>`_"
-msgstr "Chinees <https://docs.veyon.io/zh/latest/>`_"
+msgstr "`Chinees <https://docs.veyon.io/zh/latest/>`_"
 
 msgid "`Chinese (Taiwan) <https://docs.veyon.io/zh_TW/latest/>`_"
 msgstr "`Chinees (Taiwan) <https://docs.veyon.io/zh_TW/latest/>`_"
 
 msgid "`Czech <https://docs.veyon.io/cs/latest/>`_"
-msgstr "Tsjechisch <https://docs.veyon.io/cs/latest/>`_"
+msgstr "`Tsjechisch <https://docs.veyon.io/cs/latest/>`_"
 
 msgid "`Dutch <https://docs.veyon.io/nl/latest/>`_"
 msgstr "`Nederlands <https://docs.veyon.io/nl/latest/>`_"
 
 msgid "`Spanish <https://docs.veyon.io/es/latest/>`_"
-msgstr "Spaans <https://docs.veyon.io/es/latest/>`_"
+msgstr "`Spaans <https://docs.veyon.io/es/latest/>`_"
 
 msgid "`Estonian <https://docs.veyon.io/et/latest/>`_"
 msgstr "`Estiaans <https://docs.veyon.io/et/latest/>`_"
@@ -87,7 +87,7 @@ msgid "`Lithuanian <https://docs.veyon.io/lt/latest/>`_"
 msgstr "`Litouws <https://docs.veyon.io/lt/latest/>`_"
 
 msgid "`Polish <https://docs.veyon.io/pl/latest/>`_"
-msgstr "`Pools <https://docs.veyon.io/pl/latest/>`"
+msgstr "`Pools <https://docs.veyon.io/pl/latest/>`_"
 
 msgid "`Russian <https://docs.veyon.io/ru/latest/>`_"
 msgstr "`Russisch <https://docs.veyon.io/ru/latest/>`_"
@@ -105,4 +105,4 @@ msgid "`Turkish <https://docs.veyon.io/tr/latest/>`_"
 msgstr "`Turks <https://docs.veyon.io/tr/latest/>`_"
 
 msgid "`Ukrainian <https://docs.veyon.io/uk/latest/>`_"
-msgstr "Oekraïens <https://docs.veyon.io/uk/latest/>`_"
+msgstr "`Oekraïens <https://docs.veyon.io/uk/latest/>`_"

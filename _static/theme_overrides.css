@@ -14,3 +14,137 @@
     max-width: 100%;
     overflow: visible;
 }
+
+/* ---- Accessibility (WCAG 2.1 AA) ---------------------------------------- */
+
+/* skip link: only visible when focused */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 1000;
+    padding: 10px 16px;
+    background: #fff;
+    color: #1b5e8c;
+    font-weight: 700;
+    border: 2px solid #1b5e8c;
+    border-radius: 0 0 4px 0;
+}
+.skip-link:focus {
+    left: 0;
+}
+#main-content:focus {
+    outline: none;
+}
+
+/* visible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 3px solid #f0a000;
+    outline-offset: 2px;
+}
+
+/* mobile menu button (a real button instead of an icon) */
+.wy-nav-top button.nav-toggle {
+    float: left;
+    font-size: 30px;
+    line-height: 1;
+    height: 50px;
+    min-width: 44px;
+    padding: 0 6px;
+    margin: 0;
+    color: #fff;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+/* closed off-canvas navigation must not receive keyboard focus */
+@media screen and (max-width: 768px) {
+    .wy-nav-side:not(.shift) {
+        visibility: hidden;
+    }
+}
+
+/* contrast: links */
+a,
+.rst-content a,
+.wy-breadcrumbs a,
+footer a {
+    color: #1f6fa5;
+}
+a:hover {
+    color: #1b5e8c;
+}
+a:visited,
+.rst-content a:visited {
+    color: #7d3c98;
+}
+.wy-nav-top a,
+.wy-nav-top a:visited,
+.wy-side-nav-search > a,
+.wy-side-nav-search > a:visited,
+.wy-menu-vertical a,
+.wy-menu-vertical a:visited,
+a.btn,
+a.btn:visited {
+    color: inherit;
+}
+
+/* contrast: white text on the blue header areas */
+.wy-side-nav-search,
+.wy-nav-top {
+    background-color: #2472a4;
+}
+.wy-side-nav-search > a,
+.wy-side-nav-search > a:visited,
+.wy-nav-top a,
+.wy-nav-top a:visited {
+    color: #fff;
+}
+
+/* contrast: version and language selectors (theme: white at 30 % opacity) */
+.wy-side-nav-search > div.switch-menus,
+.wy-side-nav-search > div.switch-menus > div.version-switch select,
+.wy-side-nav-search > div.switch-menus > div.language-switch select {
+    color: #fff;
+}
+.wy-side-nav-search > div.switch-menus > div.version-switch select:hover,
+.wy-side-nav-search > div.switch-menus > div.version-switch select:focus,
+.wy-side-nav-search > div.switch-menus > div.version-switch select:active,
+.wy-side-nav-search > div.switch-menus > div.language-switch select:hover,
+.wy-side-nav-search > div.switch-menus > div.language-switch select:focus,
+.wy-side-nav-search > div.switch-menus > div.language-switch select:active {
+    color: #fff;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+/* contrast: admonition titles (theme: white on light colours) */
+.rst-content .admonition-title,
+.wy-alert-title {
+    color: #1b1b1b !important;
+}
+
+/* contrast: inline code */
+.rst-content code.literal,
+.rst-content tt.literal {
+    color: #b3261a;
+}
+
+/* contrast: footer */
+footer,
+footer span.commit code {
+    color: #5c5c5c;
+}
+
+/* contrast: search results and highlighted search terms */
+.rst-content #search-results .search li p.context,
+#search-results .context {
+    color: #5c5c5c !important;
+}
+.rst-content .highlighted,
+.rst-content a .highlighted {
+    color: #1b1b1b;
+}

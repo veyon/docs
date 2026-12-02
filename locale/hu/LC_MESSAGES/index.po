@@ -5,17 +5,17 @@
 # 
 # Translators:
 # Nagy Gergő, 2019
-# Tobias Junghans, 2026
 # Kiss-Kálmán Dániel <kisskalmandaniel@gmail.com>, 2026
+# Tobias Junghans, 2026
 # 
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Veyon 4.10.4\n"
+"Project-Id-Version: Veyon 4.11.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-29 08:59+0200\n"
+"POT-Creation-Date: 2026-11-28 00:07+0100\n"
 "PO-Revision-Date: 2019-03-21 09:30+0000\n"
-"Last-Translator: Kiss-Kálmán Dániel <kisskalmandaniel@gmail.com>, 2026\n"
+"Last-Translator: Tobias Junghans, 2026\n"
 "Language-Team: Hungarian (https://app.transifex.com/veyon-solutions/teams/65452/hu/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -90,7 +90,7 @@ msgid "`Polish <https://docs.veyon.io/pl/latest/>`_"
 msgstr "`Lengyel <https://docs.veyon.io/pl/latest/>`_"
 
 msgid "`Russian <https://docs.veyon.io/ru/latest/>`_"
-msgstr "`Orosz<https://docs.veyon.io/ru/latest/>`_"
+msgstr "`Orosz <https://docs.veyon.io/ru/latest/>`_"
 
 msgid "`Slovenian <https://docs.veyon.io/sl/latest/>`_"
 msgstr "`Szlovén <https://docs.veyon.io/sl/latest/>`_"
@@ -105,4 +105,4 @@ msgid "`Turkish <https://docs.veyon.io/tr/latest/>`_"
 msgstr "`Török <https://docs.veyon.io/tr/latest/>`_"
 
 msgid "`Ukrainian <https://docs.veyon.io/uk/latest/>`_"
-msgstr "Ukrán <https://docs.veyon.io/uk/latest/>`_"
+msgstr "`Ukrán <https://docs.veyon.io/uk/latest/>`_"

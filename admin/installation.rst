@@ -20,12 +20,12 @@ All computers must be connected through a TCP-/IP-compatible network. Both wired
 From a software point of view, an up-to-date operating system supported by the manufacturer or the community must be used. The following operating systems are supported:
 
 * Windows 10 or 11 (32/64 Bit)
-* Linux with at least version 5.7 of Qt
-    * Debian 10 or newer
-    * Ubuntu 20.04 or newer
-    * openSUSE 15.4 or newer
-    * Fedora 38 or newer
-    * CentOS 7.9 or newer
+* Linux with at least version 5.15 of Qt
+    * Debian 11 or newer
+    * Ubuntu 22.04 or newer
+    * openSUSE Leap 16.0 or newer, openSUSE Tumbleweed
+    * Fedora 43 or newer
+    * RHEL 8 or newer (and compatible distributions)
 
 The mixed operation of Veyon on Windows and Linux computers works without any restrictions.
 
@@ -63,6 +63,48 @@ Basics
 The Veyon Windows installer provided by the community can be executed in *silent* mode, meaning that there is no user interaction and the installation is performed automatically. This is especially useful for automated deployments in larger environments. This way Veyon can be easily integrated with all common software distribution solutions and mechanisms.
 
 By running the installer with the command line parameter ``/S``, all operations are performed without further questions and dialogs. The same applies to the uninstaller.
+
+The following command line parameters are supported:
+
+.. list-table::
+  :widths: auto
+  :header-rows: 1
+
+  * - Parameter
+    - Description
+  * - ``/S``
+    - Run the installer or uninstaller in *silent* mode
+  * - ``/D=<DIRECTORY>``
+    - Install to the specified directory (must be the last argument)
+  * - ``/ApplyConfig=<FILE>``
+    - Import and apply the specified configuration file after the installation
+  * - ``/NoMaster``
+    - Do not install the Veyon Master component
+  * - ``/NoInterception``
+    - Do not install the Interception driver
+  * - ``/NoStartMenuFolder``
+    - Do not create a start menu folder
+  * - ``/ClearConfig``
+    - Uninstaller only: delete all Veyon-related settings
+
+.. index:: Exit code, Error level
+
+Starting with Veyon 4.11.6 the installer returns the following exit codes, which can be evaluated by software distribution tools:
+
+.. list-table::
+  :widths: auto
+  :header-rows: 1
+
+  * - Exit code
+    - Meaning
+  * - ``0``
+    - Installation successful
+  * - ``1``
+    - The configuration file specified with ``/ApplyConfig`` could not be imported
+  * - ``740``
+    - The installer has not been run with administrative privileges
+
+In *silent* mode error messages no longer block the installation, since starting with Veyon 4.11.6 they are confirmed automatically.
 
 Examples
 ++++++++
