@@ -796,14 +796,14 @@ Collect files recursively
 The following options are evaluated on the teacher computer (Veyon Master).
 
 Destination directory
-    This setting specifies where collected files are stored on the master computer. Depending on the related settings below, appropriate subdirectories are created automatically.
+    This setting specifies where collected files are stored on the master computer. Depending on the related settings below, appropriate subdirectories are created automatically. Starting with Veyon 4.11.7 the default is a dedicated directory instead of the home directory itself, and existing files are never overwritten (a number is appended to the name of a collected file instead). Files and directories whose names start with a dot are stored with a leading underscore, and no files are stored in hidden directories below the destination directory.
 
-    **Default:** ``%HOME%``
+    **Default:** ``%HOME%/Veyon`` (before Veyon 4.11.7: ``%HOME%``)
 
 Store collected files in
     Files can either be stored in the destination directory directly or in appropriate subdirectories. When choosing :guilabel:`Subdirectory based on date & time` a subdirectory will be created automatically whenever a file collection process is started. Alternatively it's possible to let the collecting user enter a name each time.
 
-    **Default:** *Directly in the destination directory*
+    **Default:** *Subdirectory based on date & time* (before Veyon 4.11.7: *Directly in the destination directory*)
 
 Group collected files
     In addition to store files in subdirectories for individual file collection processes, it's also possible to group the collected files itself by a grouping attribute (login name, device name etc.). The configured grouping attribute can be prepended to the filenames of the corresponding collected files. Alternatively subdirectories are created for the respective users or devices. With :guilabel:`No` the collected files are not grouped.
