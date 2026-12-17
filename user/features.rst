@@ -49,6 +49,37 @@ Some of the features described in the next sections switch the remote computers 
    :alt: Toolbar button "Monitoring"
    :align: center
 
+.. index:: Connection security, Encryption, Security problem
+
+.. _ConnectionSecurityIndicator:
+
+Connection security
+~~~~~~~~~~~~~~~~~~~
+
+Starting with Veyon 4.12 the connections to the computers are encrypted. A small symbol on each computer shows whether Veyon could verify that it is really connected to this computer. The tooltip of the computer shows the state in words:
+
+*encrypted, identity verified*
+    Everything is fine.
+
+*encrypted, identity not verified* / *encrypted with a temporary key, identity not verifiable*
+    The connection is encrypted, but your administrator hasn't set up the connection security for this computer yet. All features can be used, :guilabel:`Log in` may be unavailable.
+
+*unencrypted*
+    The connection isn't encrypted because your administrator configured it that way.
+
+If there is a problem, a message is displayed on the computer:
+
+*Password not sent: identity of this computer not verified*
+    Veyon didn't send your password to this computer for your protection. Please contact your administrator.
+
+*No encrypted connection – update Veyon on this computer to 4.12*
+    An older version of Veyon is installed on this computer. It can be used again as soon as your administrator has updated it.
+
+*Security problem – please contact your administrator*
+    Veyon couldn't verify that it is connected to the right computer, so it doesn't connect. Please tell your administrator which computer is affected and the code shown in the tooltip. There is nothing you can or should do yourself.
+
+The status bar shows how many computers are affected, e.g. *3 computers without verified identity, 1 without encryption support*. Clicking this entry shows only these computers.
+
 
 .. _IdentifyUsers:
 
@@ -98,6 +129,8 @@ Share selected user's screen in a window
 If you want to share a student's screen, make sure to select exactly one computer in the monitoring view before so the program knows which screen to broadcast. Your own computer is never locked when you share a user's screen.
 
 In case your computer is equipped with multiple screens, you can choose to only broadcast one of the screens. To do this, click the corresponding screen item in the demo menu before sharing your screen. The item :guilabel:`All screens` broadcasts all screens again.
+
+.. note:: Starting with Veyon 4.12 the demonstration is encrypted. Computers with an older version of Veyon can't take part. If the shared screen belongs to such a computer, the message *Demo not possible: … does not support encrypted connections. Please update Veyon on that computer to 4.12.* is displayed.
 
 If you want to leave the demonstration mode again, simply press the button again or click on the :guilabel:`Monitoring` button to switch back to monitoring mode globally. The context menu can also be used to stop the demonstration mode on individual computers.
 
@@ -244,6 +277,8 @@ Click on :guilabel:`OK` to log in the specified user.
 If you want to use this feature for individual computers only, you can select the respective computers and select the desired item in the context menu.
 
 .. note:: This feature is only activated on computers on which no user is logged in. To ensure a consistent state on all computers consider using the :ref:`LogOffUsers` feature beforehand.
+
+.. note:: Starting with Veyon 4.12 the password is only sent over encrypted connections and, once your administrator has set up connection security, only to computers whose identity Veyon could verify (see :ref:`ConnectionSecurityIndicator`). For other computers the feature is unavailable; the tooltip names the reason, e.g. *Computer does not support encrypted connections* or *Computer has no host key (temporary key)*.
 
 .. hint:: A typical use case for this feature can be to prepare a course by logging in all computers and start programs or open websites in advance.
 
