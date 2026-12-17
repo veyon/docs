@@ -99,6 +99,8 @@ The following command line parameters are supported:
     - Install to the specified directory (must be the last argument)
   * - ``/ApplyConfig=<FILE>``
     - Import and apply the specified configuration file after the installation
+  * - ``/TrustBundle=<FILE>``
+    - Import the specified trust bundle of the certificate authority after the installation (since Veyon 4.12, see :ref:`SecurityTrustBundle`). It is imported after ``/ApplyConfig``, so the connection modes of the bundle take precedence, and before the Veyon Service starts, which then requests the certificate of the computer automatically.
   * - ``/NoMaster``
     - Do not install the Veyon Master component
   * - ``/NoInterception``
@@ -121,7 +123,7 @@ Starting with Veyon 4.11.6 the installer returns the following exit codes, which
   * - ``0``
     - Installation successful
   * - ``1``
-    - The configuration file specified with ``/ApplyConfig`` could not be imported
+    - The configuration file specified with ``/ApplyConfig`` or the trust bundle specified with ``/TrustBundle`` could not be imported
   * - ``740``
     - The installer has not been run with administrative privileges
 
@@ -174,16 +176,23 @@ Automated installation without creating a start menu folder:
 
     veyon-x.y.z-win64-setup.exe /S /NoStartMenuFolder
 
-Import the encrypted secrets of a configuration file (e.g. the LDAP bind password) and a trust bundle after a silent installation. The configuration file has been exported with ``veyon-cli config export <FILE> --include-secrets``; the passphrase is read from the first line of the passphrase file:
+Automated installation with a configuration file and the trust bundle of the certificate authority:
 
 .. code-block:: none
 
-    veyon-x.y.z-win64-setup.exe /S /ApplyConfig=%cd%\MyConfig.json
+    veyon-x.y.z-win64-setup.exe /S /ApplyConfig=%cd%\MyConfig.json /TrustBundle=%cd%\veyon-trust-bundle.json
+
+The trust bundle sets the CA certificate and the enrollment address; the Veyon Service then requests the certificate of the computer automatically.
+
+Additionally import the encrypted secrets of the configuration file (e.g. the LDAP bind password). The configuration file has been exported with ``veyon-cli config export <FILE> --include-secrets``; the passphrase is read from the first line of the passphrase file:
+
+.. code-block:: none
+
+    veyon-x.y.z-win64-setup.exe /S /ApplyConfig=%cd%\MyConfig.json /TrustBundle=%cd%\veyon-trust-bundle.json
     "C:\Program Files\Veyon\veyon-wcli.exe" config import %cd%\MyConfig.json --include-secrets --passphrase-file %cd%\passphrase.txt
-    "C:\Program Files\Veyon\veyon-wcli.exe" tls bundle import --yes %cd%\veyon-trust-bundle.json
     "C:\Program Files\Veyon\veyon-wcli.exe" service restart
 
-``/ApplyConfig`` imports the configuration without the encrypted secrets, the second command adds them. The trust bundle sets the CA certificate and the enrollment address; the Veyon Service then requests the certificate of the computer automatically.
+``/ApplyConfig`` imports the configuration without the encrypted secrets, the second command adds them.
 
 .. attention:: The passphrase file and the trust bundle are secrets. Copy them from a share students can't read and delete local copies after the installation (see :ref:`SecurityTrustBundle`).
 

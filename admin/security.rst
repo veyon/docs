@@ -303,6 +303,11 @@ Start Veyon Configurator on the future CA host, open the page :guilabel:`Connect
 
 7. **Distribute:** :guilabel:`Export trust bundle…` writes the trust bundle. See :ref:`SecurityTrustBundle`.
 
+   .. image:: images/pki-wizard-distribute.png
+      :alt: Wizard page "Distribute" with the button "Export trust bundle…" and the ways to import the trust bundle on the other computers
+      :scale: 75 %
+      :align: center
+
 Alternatively the CA can be created with ``veyon-cli tls ca create --name <NAME> --backup <FILE>`` (see :ref:`CLITls`), followed by ``veyon-cli tls enrollment open`` and ``veyon-cli tls bundle create``.
 
 Afterwards the tab :guilabel:`Certificate authority` shows the CA, the backup state and the enrollment settings:
@@ -324,7 +329,8 @@ The trust bundle ``veyon-trust-bundle.json`` contains the CA certificate, the en
 
 * Veyon Configurator: page :guilabel:`Connection security`, tab :guilabel:`Status`, :guilabel:`Import trust bundle…`, then :guilabel:`Apply`.
 * Command line: ``veyon-cli tls bundle import veyon-trust-bundle.json`` (add ``--yes`` for unattended use; on Windows use ``veyon-wcli``).
-* Software distribution or configuration management: run the command above with ``--yes`` after the installation (see :ref:`AutoInstall`).
+* Windows installer: ``/TrustBundle=<FILE>`` imports the bundle during the installation (see :ref:`AutoInstall`).
+* Software distribution or configuration management: run the command above with ``--yes`` after the installation.
 
 Importing requires administrator privileges. An interactive import shows the subject and the key fingerprint of the CA: compare it with the fingerprint on the tab :guilabel:`Certificate authority` of the CA host. Within a minute after the import the Veyon Service requests the certificate; the tab :guilabel:`Status` shows the progress.
 
