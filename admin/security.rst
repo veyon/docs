@@ -439,7 +439,7 @@ Revoke the certificate of a computer that was stolen, sold or decommissioned:
 * ``veyon-cli tls revoke <NAME|SERIAL>`` on the CA host.
 
 .. image:: images/pki-issued-certificates.png
-   :alt: Tab "Issued certificates" with the issued, superseded and revoked certificates of the computers
+   :alt: Tab "Issued certificates" with the filter, the state selection, an issued certificate of a computer and the buttons "Revoke…", "Remove superseded…" and "Export list (CSV)…"
    :scale: 75 %
    :align: center
 
