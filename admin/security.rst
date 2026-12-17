@@ -544,7 +544,12 @@ Passwords and keys are no longer stored in the configuration. Veyon 4.12 keeps t
 * **Linux:** :file:`/etc/veyon/secrets.d`, owner root, mode ``0700``; one file per secret, mode ``0600``.
 * **Windows:** :file:`%ProgramData%\\Veyon\\secrets`, accessible only for SYSTEM and administrators, contents additionally encrypted with the Windows data protection API.
 
-The configuration contains only references (``secret:ldap/bindPassword``). In Veyon Configurator password fields show the state (:guilabel:`stored securely`, :guilabel:`not set`, :guilabel:`legacy value, will be migrated`) with the buttons :guilabel:`Change…` and :guilabel:`Remove`; the stored value is never displayed. Without administrator privileges the fields are disabled.
+The configuration contains only references (``secret:ldap/bindPassword``). In Veyon Configurator password fields show the state (:guilabel:`stored securely`, :guilabel:`not set`, :guilabel:`legacy value, will be migrated`, :guilabel:`changed, will be stored securely when applied`) with the buttons :guilabel:`Change…` and :guilabel:`Remove`; the stored value is never displayed. Without administrator privileges the fields are disabled and show :guilabel:`requires administrator privileges`.
+
+.. image:: images/security-secret-field-states.png
+   :alt: The states of a password field: not set, stored securely, legacy value (will be migrated), changed but not applied yet and without administrator privileges, each with the buttons "Change…" and "Remove"
+   :scale: 75 %
+   :align: center
 
 When upgrading, the Veyon Service moves the passwords of the LDAP and external VNC server configuration into the secret store and removes them from the configuration (see :ref:`UpgradeTo412`).
 
