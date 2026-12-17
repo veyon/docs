@@ -38,7 +38,7 @@ Bind DN
 .. index:: Bind password
 
 Bind password
-    In addition to the bind DN the corresponding password has to be entered.
+    In addition to the bind DN the corresponding password has to be entered. Starting with Veyon 4.12 the password is not stored in the configuration but in the secret store of the computer (see :ref:`SecuritySecretStore`). The field therefore doesn't show the password but its state (:guilabel:`stored securely`, :guilabel:`not set` or :guilabel:`legacy value, will be migrated`). Use :guilabel:`Change…` to enter a new password and :guilabel:`Remove` to delete it. The change is saved when the configuration is applied and requires administrator privileges.
 
 .. index:: LDAP query timeout
 
@@ -164,6 +164,13 @@ Computer display name attribute
 
 Computer hostname attribute
     This attribute must hold the DNS name of the computer. It is used to determine the LDAP computer object associated with a particular computer hostname. In an OpenLDAP environment often the attribute name ``name`` is used while the name ``dNSHostName`` is common in Active Directories.
+
+.. index:: Computer DNS name attribute
+
+Computer DNS name attribute
+    This optional attribute holds the DNS name of a computer. Veyon Master uses it to verify the identity of a computer whose hostname attribute contains an IP address instead of a name (see :ref:`SecurityModes` and the setting ``TLS/IpTargetPolicy`` in section :ref:`RefConnectionSecurity`). The certificate authority also uses the computer names from the directory to decide which names a computer may receive in its certificate (see :ref:`SecurityPolicies`).
+
+    **Default:** *dNSHostName*
 
 .. index:: Fully qualified domain names
 
@@ -299,6 +306,27 @@ Using LDAP backends
 With the successful configuration and testing of the LDAP integration, the LDAP backends can now be activated. For this, the :ref:`network object directory <RefNetworkObjectDirectory>` and the user groups backend for the :ref:`computer access control <ComputerAccessControl>` must be adapted. Only after switching the network object directory to *LDAP* the location and computer information from the LDAP directory are used in the Veyon Master.
 
 .. attention:: After changing the backend for the computer access control, all previously configured access rules should under all circumstances be checked, since group and location information change and in most cases access rules will no longer be valid or not be processed correctly.
+
+.. _LDAPCredentials:
+
+Bind credentials and directory access
+-------------------------------------
+
+.. index:: Bind password, Directory broker, Secret store
+
+Up to Veyon 4.11 every program, including Veyon Master, connected to the LDAP server itself and therefore had to read the bind password from the configuration. Since the configuration is readable for all users, everybody with access to a computer could recover the password. Starting with Veyon 4.12:
+
+* The bind password is stored in the secret store of each computer, which only processes with administrator privileges can read. On the first start of the Veyon Service a password from an earlier version is moved into the secret store automatically.
+* Veyon Master and other programs without administrator privileges send their directory queries to the local Veyon Service, which connects to the LDAP server (see :ref:`ArchitectureDirectoryBroker` and :ref:`RefDirectoryAccess`). The Veyon Service only answers programs that pass the :ref:`access control <ConfAccessControl>`, so the access control settings of teacher computers have to allow access to the computer itself.
+* With anonymous binds no secret is involved and all programs still query the LDAP server directly.
+
+To distribute the bind password to other computers, export the configuration with ``veyon-cli config export --include-secrets`` and import it on the other computers with ``veyon-cli config import --include-secrets`` (see :ref:`CommandLineInterface`). A plain configuration export never contains the password. Alternatively set it on each computer with ``veyon-cli config set LDAP/BindPassword``, which asks for the password without displaying it.
+
+Recommendations:
+
+* Use a dedicated bind account with read access to the required objects only. It must not be able to change the directory and should not be used for anything else.
+* Change the password of the bind account after upgrading to Veyon 4.12: earlier versions stored it in a form which can be decrypted with the public default key, so old configuration exports, group policies and backups contain a readable copy. Remove these copies, e.g. the bind password value from group policies.
+* Change the password as well if a computer with the password is lost or stolen, since an administrator of that computer can read the secret store.
 
 .. _LDAPCLI:
 

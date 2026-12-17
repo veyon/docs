@@ -148,6 +148,21 @@ Low accuracy (turbo mode)
 
     **Default:** *enabled*
 
+.. _PlatformWindowsFiles:
+
+Files and directories
++++++++++++++++++++++
+
+.. index:: ProgramData, Secret store (Windows), Log files (Windows)
+
+Starting with Veyon 4.12 Veyon keeps its machine-wide data below :file:`%ProgramData%\\Veyon`:
+
+* :file:`secrets`: the secret store (host key, CA key, directory credentials, enrollment token). Only SYSTEM and administrators have access, the content is additionally encrypted with DPAPI for the computer. If a directory of this name was created by somebody else and already contains files, the Veyon Service refuses to use it and writes a message to the Windows event log. Check the content and move or delete the directory, then start the Veyon Service again.
+* :file:`tls`: the host certificate (:file:`host-cert.pem`) and the enrollment state (:file:`enrollment.json`).
+* :file:`logs`: log files of the Veyon Service, the Veyon Server and other programs running with administrator privileges (see :ref:`RefLogFileDirectory`).
+
+The installer excludes the Veyon Service, the Veyon Server, the feature workers and the Veyon Configurator from full memory dumps of Windows Error Reporting, since these could contain keys or passwords.
+
 .. _PlatformLinux:
 
 Linux
@@ -196,6 +211,29 @@ Key press interval to control input fields
 
 	**Default:** *100 ms*
 
+.. _PlatformLinuxFiles:
+
+Files, directories and system settings
+++++++++++++++++++++++++++++++++++++++
+
+.. index:: ptrace_scope, Yama, sysctl, /run/veyon, secrets.d
+
+Starting with Veyon 4.12 the Linux packages use the following locations:
+
+* :file:`/etc/veyon/secrets.d`: the secret store (owner ``root``, directory mode ``0700``, file mode ``0600``). Exclude it from tools such as ``etckeeper`` and from configuration backups or encrypt these backups.
+* :file:`/var/lib/veyon/tls`: the host certificate (:file:`host-cert.pem`) and the enrollment state (:file:`enrollment.json`).
+* :file:`/var/log/veyon`: log files of the Veyon Service and other programs running as ``root`` (see :ref:`RefLogFileDirectory`).
+* :file:`/run/veyon`: the sockets for the local communication between the Veyon Service, the Veyon Server and the feature workers (see :ref:`ArchitectureIpc`). The directory has mode ``0711``, the sockets are only accessible for their owner.
+
+The systemd unit of the Veyon Service disables core dumps (``LimitCORE=0``). The Veyon Server and the feature workers additionally prevent other processes of the same user from reading their memory.
+
+.. _PlatformPtraceScope:
+
+Restricting ptrace
+    In Wayland sessions the Veyon Server runs as the logged on user (see :ref:`PlatformWayland`). So that other programs of this user can't read the host key from its memory while it starts, the packages install the file :file:`/usr/lib/sysctl.d/11-veyon-ptrace.conf`, which sets ``kernel.yama.ptrace_scope = 1``. With this setting processes may only inspect their own child processes. Ubuntu uses this value by default, Debian, Fedora and Red Hat Enterprise Linux use ``0``. The setting is applied during the installation; a stricter value configured in a file sorted after it stays in effect. To use a different value, create :file:`/etc/sysctl.d/11-veyon-ptrace.conf`, which replaces the file of the package.
+
+    If ``ptrace_scope`` is ``0``, the Veyon Service doesn't pass the host key to Veyon Servers in Wayland sessions in all cases where another program of the user could attach to the server during its start, e.g. always on systems with xdg-desktop-portal older than 1.20 (Debian 12, Red Hat Enterprise Linux 9). These servers use a temporary key: connections are still encrypted, but Veyon Master can't verify the identity of the computer, so :guilabel:`Log in` is unavailable and logon passwords are only sent as long as no trust anchor is configured (see :ref:`SecurityConnectionStates`). A temporary key is only used while incoming connections are set to :guilabel:`Optional`; with :guilabel:`Required – TLS only` these servers accept no connections at all. The log file of the Veyon Service names the reason.
+
 .. _X11VncServerSettings:
 
 x11vnc server settings
@@ -222,15 +260,23 @@ Wayland
 
 Starting with Veyon 4.11.0 Wayland sessions are supported through the VNC server plugin :guilabel:`Wayland VNC server (PipeWire/XDG Desktop Portal)`. Under Wayland, X11-based screen capturing (x11vnc) is not available. Instead the screen content is requested via the *RemoteDesktop* interface of the `XDG Desktop Portal <https://flatpak.github.io/xdg-desktop-portal/>`_ and received through PipeWire. Keyboard and mouse input are forwarded through the portal as well. The Veyon Server automatically uses a VNC server plugin which supports the type of the user session, i.e. x11vnc in X11 sessions and the PipeWire VNC server in Wayland sessions.
 
+In Wayland sessions the Veyon Server runs as the logged on user, because the portal only accepts requests from processes of this user. Starting with Veyon 4.12 the following applies:
+
+* On systems with xdg-desktop-portal older than 1.20 the Veyon Service starts the Veyon Server in a systemd scope of the user (``systemd-run --user --scope``), so that the portal recognizes the application ID ``io.veyon.veyon-server``. If ``systemd-run`` is not available, the server is started directly and a warning is logged; screen capturing may not work in this case.
+* The Veyon Server protects its memory against other processes of the user. Since the portal refuses requests from such protected processes, the screen capturing runs in a separate process, the *Veyon Capture helper* (``veyon-capture-helper``). It is started by the Veyon Server, has no access to keys or passwords and is connected to the server through a private local socket.
+* The Veyon Server only receives the host key if ``kernel.yama.ptrace_scope`` is at least ``1`` or other conditions prevent other processes of the user from attaching to it, see :ref:`PlatformPtraceScope`.
+
+.. note:: The logged on user can still terminate the Veyon Server or the Veyon Capture helper of their own session, or replace the capture helper to show different screen content. Veyon Master then shows the computer as offline or a manipulated screen, but the user can't read keys or passwords. In X11 sessions the Veyon Server runs as ``root`` and is not affected.
+
 The following requirements have to be met:
 
 * PipeWire and ``xdg-desktop-portal`` with a backend that implements the RemoteDesktop portal (e.g. ``xdg-desktop-portal-kde`` or ``xdg-desktop-portal-gnome``) are installed and running in the user session.
 * The screen sharing request has been approved. On first use the portal displays a dialog in the user session which asks for permission to share the screen with *Veyon Server* (application ID ``io.veyon.veyon-server``). Until the request is approved, Veyon Master only shows a black screen for this computer.
 
 Remember the screen sharing approval across restarts
-    Starting with Veyon 4.11.4 the approval can be remembered so that the dialog does not appear again after the Veyon Server or the computer has been restarted (if supported by the portal). The approval token is stored in the user's state directory. Any program running as the same user can read it and share the screen without asking.
+    Starting with Veyon 4.11.4 the approval can be remembered so that the dialog does not appear again after the Veyon Server or the computer has been restarted. This requires xdg-desktop-portal 1.17 or newer, e.g. GNOME 45 or newer. The approval token is stored in :file:`~/.local/state/veyon/portal-restore-token`. Any program running as the same user can read it and share the screen without asking, as it can with the permissions the portal stores itself. Starting with Veyon 4.12 this option is enabled by default; an explicitly disabled setting from an earlier version stays disabled.
 
-    **Default:** *disabled*
+    **Default:** *enabled*
 
 On KDE Plasma 6.3 and newer the Veyon Server can be pre-authorized so that no dialog is displayed at all. For this purpose run the script :file:`/usr/share/veyon/veyon-preauth-kde.sh` once as the user whose desktop is to be accessed (not as root), for example:
 
@@ -238,7 +284,7 @@ On KDE Plasma 6.3 and newer the Veyon Server can be pre-authorized so that no di
 
     sudo -u <USER> DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u <USER>)/bus" /usr/share/veyon/veyon-preauth-kde.sh
 
-GNOME does not support such a pre-authorization, so the dialog has to be confirmed manually on first use.
+GNOME does not support such a pre-authorization, so the dialog has to be confirmed manually on first use. With the option above the dialog appears only once per user.
 
 .. note:: The PipeWire VNC server currently captures a single monitor only. With fractional scaling on GNOME the right and bottom part of the screen can't be reached with the mouse pointer during remote control due to a limitation of the portal.
 

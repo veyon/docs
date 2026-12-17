@@ -14,6 +14,10 @@ When a user attempts to access a computer, the defined access control rules are 
 
 The rules can be configured through the Veyon Configurator on the configuration page :ref:`ConfAccessControl` in section :guilabel:`Access control rules`. The rules list is empty by default. In this case, all access attempts are denied since there is no rule that explicitly allows access. This means that at least one rule must be defined that allows access under certain conditions.
 
+.. index:: Directory outage, Fail closed
+
+If a rule needs information from the directory, e.g. the user groups of a user or the location of a computer, and the directory can't be queried (e.g. because the LDAP server is unreachable), the access is denied. Veyon doesn't use older query results in this case. Starting with Veyon 4.12 the Veyon Server gets this information from the local Veyon Service if the directory backend uses credentials (see :ref:`ArchitectureDirectoryBroker`).
+
 Add and modify rules
 ----------------------
 
@@ -52,7 +56,7 @@ Accessing computer and local computer are at the same location
 .. _AccessingComputerIsLocalhost:
 
 Accessing computer is localhost
-    If this condition is enabled, the rule applies only if the accessing computer is the local computer. This ensures for example that teachers can access the local Veyon Service. This access is necessary for the Veyon Master to execute specific functions via the Veyon Service (e.g. the server for demo mode).
+    If this condition is enabled, the rule applies only if the accessing computer is the local computer. This ensures for example that teachers can access the local Veyon Service. This access is necessary for the Veyon Master to execute specific functions via the Veyon Service (e.g. the server for demo mode). Starting with Veyon 4.12 Veyon Master also queries computers, locations and user groups of directory backends with credentials (e.g. LDAP with bind credentials or Entra ID) through the local Veyon Service (see :ref:`RefDirectoryAccess`). These queries are only answered if the access to the own computer is allowed. Otherwise Veyon Master shows an error instead of the locations and computers.
 
 Accessing user has one or more groups in common with local (logged on) user
     You can use this condition to specify that the accessing and the local user have to be members of at least one common group, for example a user group for a class or a seminar.
