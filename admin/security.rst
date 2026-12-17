@@ -134,7 +134,7 @@ Veyon Master shows the state of every connection with an icon on the computer ti
     - Only with outgoing connections set to :guilabel:`Disabled`.
   * - |tls-no-tls| |tls-problem|
     - failed
-    - The tile shows a red icon, the first line of the tooltip shows the reason. The red cross stands for *No encrypted connection* and *Password not sent*, the red exclamation mark for a security problem. Identity problems are only shown as *Security problem – please contact your administrator*; the error code is shown in the tooltip. Teachers can't accept or pin keys.
+    - The tile shows a red icon; the first line of the tooltip shows the reason. The red cross stands for *No encrypted connection* and *Password not sent*, the red exclamation mark for a security problem. Identity problems are only shown as *Security problem – please contact your administrator*; the error code is shown in the tooltip. Teachers can't accept or pin keys.
 
 A computer that only speaks unencrypted (Veyon 4.11 or older, or incoming connections set to :guilabel:`Disabled`) is shown with a red cross and the tooltip "No encrypted connection – update Veyon on this computer to 4.12". The status bar of Veyon Master shows how many computers have no verified identity, how many refuse logon passwords and how many have no encryption support; clicking it filters the computers. The error codes are explained in :ref:`TroubleshootingTls`.
 
