@@ -73,6 +73,29 @@ Update interval
 
     **Default:** *60 seconds*
 
+.. _RefDirectoryAccess:
+
+Directory access
+++++++++++++++++
+
+.. index:: Directory access, Directory broker
+
+Starting with Veyon 4.12, programs without administrator privileges such as Veyon Master no longer read the credentials of directory backends (e.g. the LDAP bind password or the Entra ID client secret). Instead they query computers, locations and user groups through the Veyon Service, which is the only process that reads these credentials. The built-in network object directory and the default user groups backend don't need credentials and are still queried directly. See section :ref:`ArchitectureDirectoryBroker` for background information. These settings are only shown in advanced view mode.
+
+.. index:: Directory access mode
+
+Mode
+    :guilabel:`Automatic` uses the Veyon Service for all backends that need credentials. Since programs without administrator privileges can't read the stored credentials, it behaves like :guilabel:`Always via Veyon Service (recommended for LDAP)`. With the latter, Veyon Master shows a visible error while the Veyon Service is unreachable instead of falling back to a direct connection. :guilabel:`Disabled (legacy)` restores the behaviour of earlier versions in which every program connects to the directory itself. It only works if the credentials are readable for these programs, which is not the case after the migration to the secret store.
+
+    **Default:** *Automatic*
+
+.. index:: Veyon Service host
+
+Veyon Service host
+    The computer whose Veyon Service answers directory queries. Only ``localhost`` is supported in Veyon 4.12; with any other value all directory queries are refused. Every computer running Veyon Master needs a working local Veyon Service and must allow access to itself according to the :ref:`access control settings <ConfAccessControl>`.
+
+    **Default:** *localhost*
+
 .. _UserGroupsBackend:
 
 User groups
@@ -110,7 +133,9 @@ Veyon can log various kinds of messages to component-specific log files or the l
 Log file directory
     You can use this setting to specify which directory the log files will be written in. It's strongly recommended to use path variables here. All information on supported variables can be found in section :ref:`RefPathVariables`.
 
-    With the default setting, the Veyon Service and the Veyon Server run with system privileges on Windows and therefore write their log files to :file:`C:\\Windows\\SystemTemp` on Windows 11 and Windows Server 2022 or newer (and on Windows 10 and Windows Server 2016 with updates from March 2025 on) or to :file:`C:\\Windows\\Temp` on older Windows versions. Programs running in the user session (Veyon Master, Veyon Configurator, command line tools and feature workers in the user session) write their log files to the temporary directory of the logged on user.
+    Starting with Veyon 4.12 this setting only applies to programs running in a user session (Veyon Master, command line tools without administrator privileges and feature workers in the user session). On Linux these programs write their log files to a subdirectory :file:`veyon-<login name>` of the configured directory, on Windows directly to the configured directory, which with the default setting is the temporary directory of the logged on user.
+
+    Programs running with administrator privileges, e.g. the Veyon Service, the Veyon Server (except in Wayland sessions on Linux), Veyon Configurator and the command line tools when run as ``root`` or elevated administrator, always write their log files to :file:`/var/log/veyon` on Linux and to :file:`%ProgramData%\\Veyon\\logs` on Windows. The Configurator shows both locations below this setting. Log files of earlier versions in :file:`/tmp` or :file:`C:\\Windows\\SystemTemp` are no longer written and can be deleted.
 
     **Default:** *%TEMP%*
 
@@ -259,7 +284,7 @@ Internal VNC server
 .. index:: Feature manager port number
 
 Feature manager
-    This setting allows you to specify the network port number used by the feature manager. This internal component is part of the Veyon Server and listens at ``localhost`` only. It starts/stops processes to provide specific features. In contrast to the Veyon Service these processes in most cases have to run in the context of the logged on user and therefore have to communicate with the Veyon Server through this network port.
+    Up to Veyon 4.11 the Veyon Server communicated with feature worker processes through this local network port. Starting with Veyon 4.12 the feature workers are connected through local IPC channels instead (see :ref:`ArchitectureIpc`), so this setting has no effect any longer.
 
     **Default:** *11300*
 
@@ -269,6 +294,15 @@ Demo server
     This setting allows you to specify the network port number used by the demo server. The demo server is a special high-efficiency VNC server that makes the screen data of the demo computer available to all participating computers.
 
     **Default:** *11400*
+
+.. index:: Enrollment port number
+
+.. _RefEnrollmentPort:
+
+Enrollment (certificate authority)
+    The network port number at which the enrollment service of the certificate authority listens for certificate requests. It's only used on the CA host (see :ref:`SecurityCaHost`). Change it before creating the trust bundles, as the enrollment URL in the trust bundle contains the port number.
+
+    **Default:** *11010*
 
 .. _RefNetworkMisc:
 
@@ -300,7 +334,7 @@ VNC server
 ++++++++++
 
 Plugin
-    By default Veyon uses an internal platform-specific VNC server implementation to provide the screen data of a computer. In some cases, however, it may be desirable to use a plugin with a different implementation. If a separate VNC server is already running on the computer, this server instance can be used instead of the internal VNC server by choosing the plugin :guilabel:`External VNC server`. In this case the password and network port of the installed VNC server have to be supplied.
+    By default Veyon uses an internal platform-specific VNC server implementation to provide the screen data of a computer. In some cases, however, it may be desirable to use a plugin with a different implementation. If a separate VNC server is already running on the computer, this server instance can be used instead of the internal VNC server by choosing the plugin :guilabel:`External VNC server`. In this case the password and network port of the installed VNC server have to be supplied. Starting with Veyon 4.12 the password is kept in the secret store (see :ref:`SecuritySecretStore`).
 
     On Windows the builtin VNC server is :guilabel:`Builtin VNC server (UltraVNC)`. On Linux :guilabel:`Builtin VNC server (x11vnc)` is used for X11 sessions and, starting with Veyon 4.11, :guilabel:`Wayland VNC server (PipeWire/XDG Desktop Portal)` for Wayland sessions. The Veyon Server only uses plugins which support the type of the current session. If the configured plugin does not support it, a suitable default plugin is used instead. The settings of the selected plugin are displayed below the plugin selection.
 
@@ -725,6 +759,100 @@ Predefined websites
     Use the buttons :guilabel:`Add new website` and :guilabel:`Remove selected website` to manage the list. For each website a name and the URL has to be specified.
 
     **Default:** *empty*
+
+
+.. _RefConnectionSecurity:
+
+Connection security
+-------------------
+
+.. index:: Connection security, TLS settings
+
+The :guilabel:`Connection security` page is described in detail in chapter :ref:`Security`. The following table lists all related configuration keys, e.g. for use with ``veyon-cli config set`` or a configuration file. The values are the names shown in the first column of the value lists. Settings marked as *hidden* are only available as configuration keys and should only be changed after consulting the Veyon support.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 25 45
+
+   * - Key
+     - Default
+     - Meaning
+   * - ``TLS/ServerMode``
+     - ``Optional``
+     - :guilabel:`Incoming connections (this computer)`: ``Disabled``, ``Optional`` (TLS and unencrypted connections), ``Required`` (TLS only), see :ref:`SecurityModes`.
+   * - ``TLS/ClientMode``
+     - ``Prefer``
+     - :guilabel:`Outgoing connections (Veyon Master)`: ``Disabled``, ``Prefer`` (shown as :guilabel:`TLS (default)`), ``Required`` (verified TLS only).
+   * - ``TLS/AllowCredentialsOverUnverifiedChannel``
+     - ``Auto``
+     - :guilabel:`Send logon passwords to computers without verified identity`: ``Never``, ``Auto``, ``Always``, see :ref:`SecurityCredentialRule`.
+   * - ``TLS/CaCertificate``
+     - *empty*
+     - Trusted CA certificates (PEM). Set by importing a trust bundle.
+   * - ``TLS/PinnedFingerprints``
+     - *empty*
+     - Pinned server keys, see :ref:`SecurityPins`.
+   * - ``TLS/RevokedSerials``
+     - *empty*
+     - Serial numbers of revoked certificates, see :ref:`SecurityRevocation`.
+   * - ``TLS/IpTargetPolicy``
+     - ``AcceptCaSignedWithHostname``
+     - :guilabel:`Connecting by IP address`: ``RequireIpSan``, ``AcceptCaSignedWithHostname`` (DNS name of the computer from the directory), ``AcceptCaSignedWithReverseDnsHostname``.
+   * - ``TLS/HostCertificateFile``
+     - *empty*
+     - Path of the host certificate file. If empty, :file:`/var/lib/veyon/tls/host-cert.pem` or :file:`%ProgramData%\\Veyon\\tls\\host-cert.pem` is used. The certificate is created or requested automatically.
+   * - ``TLS/Enrollment/Url``
+     - *empty*
+     - Address of the enrollment service. Set by importing a trust bundle.
+   * - ``TLS/Enrollment/Port``
+     - ``11010``
+     - Port of the enrollment service on the CA host, see :ref:`RefEnrollmentPort`.
+   * - ``TLS/Enrollment/CertValidityDays``
+     - ``730``
+     - :guilabel:`Certificate validity` of issued certificates (30–1095 days), CA host only.
+   * - ``TLS/Enrollment/RenewBeforeDays``
+     - ``180``
+     - :guilabel:`Renewal before expiry` (7–365 days, at most half of the validity), see :ref:`SecurityRenewal`.
+   * - ``TLS/Enrollment/AllowMulticastDns``
+     - ``false``
+     - :guilabel:`Accept mDNS (.local) names`, CA host only.
+   * - ``TLS/Enrollment/AllowReverseDns``
+     - ``false``
+     - :guilabel:`Accept reverse DNS names`, CA host only.
+   * - ``TLS/Enrollment/SuggestSourceAddressForUnknownHosts``
+     - ``false``
+     - :guilabel:`Suggest the source address for unknown computers`, CA host only.
+   * - ``TLS/Enrollment/ServerNameCheck``
+     - ``Strict``
+     - How a computer checks the name in the certificate of the enrollment service: ``Strict`` (name from the enrollment URL) or ``IpTargetPolicy`` (like ``TLS/IpTargetPolicy``). Only configurable as key.
+   * - ``TLS/SniffTimeoutMs``
+     - ``200``
+     - *Hidden.* Time in milliseconds the Veyon Server waits for the first bytes of a connection to tell TLS from unencrypted connections (150–2000).
+   * - ``Network/ConnectionLimit/PreAuthMax``
+     - ``32``
+     - *Hidden.* Maximum number of connections that have not completed the authentication yet, see :ref:`TroubleshootingConnectionLimit`.
+   * - ``Network/ConnectionLimit/PerIpBurst``
+     - ``10``
+     - *Hidden.* Number of connections a single address may open in quick succession.
+   * - ``Network/ConnectionLimit/PerIpRefillSeconds``
+     - ``6``
+     - *Hidden.* Interval in seconds after which an address may open another connection once the burst is used up.
+   * - ``Network/ConnectionLimit/AuthFailureBackoffMaxSeconds``
+     - ``300``
+     - *Hidden.* Maximum waiting time in seconds after repeated failed authentication attempts from an address.
+   * - ``Network/ConnectionLimit/PreAuthTimeoutSeconds``
+     - ``10``
+     - *Hidden.* Time in seconds a connection may take to authenticate.
+   * - ``DirectoryBroker/Mode``
+     - ``Auto``
+     - See :ref:`RefDirectoryAccess`: ``Auto``, ``Required``, ``Disabled``.
+   * - ``DirectoryBroker/Host``
+     - ``localhost``
+     - See :ref:`RefDirectoryAccess`.
+
+Invalid values of the keys with a value list in the ``TLS`` section are treated like the most secure value (e.g. ``Required`` or ``Never``) instead of the default value and logged as critical error.
+
+.. note:: Secret values such as the LDAP bind password or the enrollment token are not stored in the configuration but in the secret store. The configuration only contains a reference such as ``secret:tls/enrollmentToken``. See :ref:`SecuritySecretStore`.
 
 
 LDAP

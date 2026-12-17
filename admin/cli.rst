@@ -23,6 +23,7 @@ If the program is called with the ``help`` parameter, a list of all available mo
         remoteaccess - Remote view or control a computer
         service - Commands for configuring and controlling Veyon Service
         shell - Commands for shell functionalities
+        tls - Commands for TLS connection security
         webapi - Commands for running the WebAPI server
 
 Each CLI module supports the ``help`` command, so that a list of all available commands can be displayed for each module. Sample output for the ``config`` module:
@@ -31,10 +32,11 @@ Each CLI module supports the ``help`` command, so that a list of all available c
 
     $ veyon-cli config help
     Available commands:
-        clear - Clear system-wide Veyon configuration
-        export - Export configuration to given file
+        clear - Clear system-wide Veyon configuration and all stored secrets except host keys, CA keys and the pre-migration backup
+        export - Export configuration to given file (secrets with --include-secrets [--kdf scrypt|argon2id] [--passphrase-file FILE])
+        export-premigration - Export the configuration saved before the migration of legacy passwords (for downgrades, contains these passwords)
         get - Read and output configuration value for given key
-        import - Import configuration from given file
+        import - Import configuration from given file (secrets with --include-secrets [--passphrase-file FILE])
         list - List all configuration keys and values
         set - Write given value to given configuration key
         unset - Unset (remove) given configuration key
@@ -101,7 +103,7 @@ The local Veyon configuration can be managed using the ``config`` module. Both t
 
 .. describe:: clear
 
-    This command resets the entire local configuration by deleting all configuration keys. Use this command to recreate a defined state without old settings before importing a configuration.
+    This command resets the entire local configuration by deleting all configuration keys. Use this command to recreate a defined state without old settings before importing a configuration. Starting with Veyon 4.12 it also removes the stored secrets of the plugins (e.g. the LDAP bind password). Everything connection security stores is kept: the host key, the enrollment token, the keys, issue log and requests of a certificate authority, and the backup of the configuration before the migration of passwords.
 
 .. describe:: export
 
@@ -111,6 +113,12 @@ The local Veyon configuration can be managed using the ``config`` module. Both t
 
         veyon-cli config export myconfig.json
 
+    Starting with Veyon 4.12 the exported configuration contains no passwords, only references to the secret store (see :ref:`SecuritySecretStore`). With ``--include-secrets`` the secrets referenced by the configuration (e.g. the LDAP bind password) are added in encrypted form. The command asks for a passphrase of at least 12 characters or reads it from the first line of the file given with ``--passphrase-file``. ``--kdf argon2id`` uses the key derivation function Argon2id instead of the default scrypt; such files can only be imported on computers with OpenSSL 3.2 or newer. Host keys and CA keys are never exported. The enrollment token of an imported trust bundle is exported as well, so treat such a file like the trust bundle. Exporting secrets requires administrator privileges.
+
+    .. code-block:: none
+
+        veyon-cli config export myconfig.json --include-secrets --passphrase-file passphrase.txt
+
 .. describe:: import
 
     This command imports a previously exported configuration file into the local configuration. The name of the configuration file to be imported must be specified as an additional argument:
@@ -118,6 +126,12 @@ The local Veyon configuration can be managed using the ``config`` module. Both t
     .. code-block:: none
 
         veyon-cli config import myconfig.json
+
+    Encrypted secrets contained in the file are only imported with ``--include-secrets`` (optionally ``--passphrase-file FILE``); otherwise they are skipped with a notice. Importing secrets requires administrator privileges. A configuration file of an older Veyon version with encrypted passwords can only be imported with administrator privileges; the passwords are then moved to the secret store.
+
+.. describe:: export-premigration
+
+    This command exports the configuration saved before the passwords were moved to the secret store during the upgrade to Veyon 4.12. The file contains these passwords and is only needed for a downgrade to Veyon 4.11 (see :ref:`UpgradeTo412`).
 
 .. describe:: list [defaults | types]
 
@@ -141,7 +155,13 @@ The local Veyon configuration can be managed using the ``config`` module. Both t
         veyon-cli config set Service/Autostart true
         veyon-cli config set UI/Language de_DE
 
-    Optionally the type of the value can be specified as a third argument: ``json`` (JSON array), ``list`` (list of values separated by ``;``) or ``password`` (the value is stored encrypted). Without this argument the type of the configuration key is used and values of keys whose name contains ``password`` are stored encrypted.
+    Optionally the type of the value can be specified as a third argument: ``json`` (JSON array) or ``list`` (list of values separated by ``;``). Without this argument the type of the configuration key is used.
+
+    Starting with Veyon 4.12 passwords are stored in the secret store instead of the configuration. For secret keys such as ``LDAP/BindPassword`` omit the value: the command then asks for it without echo. A value given on the command line is accepted with a warning, as other processes can see it and it can end up in shell histories and logs. Writing secrets requires administrator privileges.
+
+    .. code-block:: none
+
+        veyon-cli config set LDAP/BindPassword
 
 .. describe:: unset
 
@@ -325,6 +345,145 @@ Furthermore the module can be used for automated processing of commands in a tex
 .. describe:: run <FILE>
 
     This command executes the commands specified in the text file line by line. Operations are executed independently of the result of previous operations, i.e. an error does not lead to termination.
+
+
+.. index:: TLS commands, Certificate authority commands, veyon-cli tls
+
+.. _CLITls:
+
+TLS connection security
+-----------------------
+
+The ``tls`` module manages the connection security described in chapter :ref:`Security`. The commands for the certificate authority are only available on the CA host, except ``ca create`` and ``ca import-key``, which make a computer the CA host. Most commands require administrator privileges.
+
+All ``tls`` commands return the following exit codes:
+
+.. list-table::
+  :widths: auto
+  :header-rows: 1
+
+  * - Exit code
+    - Meaning
+  * - ``0``
+    - Success
+  * - ``1``
+    - Error (details are printed)
+  * - ``2``
+    - Invalid arguments
+  * - ``3``
+    - Insufficient privileges
+  * - ``4``
+    - This computer is not the CA host
+  * - ``5``
+    - Computer or enrollment server not reachable
+
+Passphrases are read from the terminal without echo or from the first line of a file given with ``--passphrase-file``, which may only be accessible to its owner.
+
+Commands for every computer
++++++++++++++++++++++++++++
+
+.. describe:: check
+
+    Checks the certificate of this computer, the TLS settings, the trust anchors and whether the own Veyon Server uses this computer's certificate. Without administrator privileges the host key can't be checked. Exits with ``1`` if errors were found.
+
+.. describe:: enroll
+
+    Requests this computer's certificate from the enrollment server (``TLS/Enrollment/Url``) now instead of waiting for the Veyon Service; on the CA host it is issued directly. Exits with ``0`` if the certificate has been installed or the request waits for approval, with ``5`` if the enrollment server is not reachable. If the Veyon Service is requesting the certificate at the same time, the command waits up to two minutes.
+
+.. describe:: show <FILE>
+
+    Shows subject, issuer, serial number, validity, names, extended key usage and key fingerprint of each certificate in a PEM or DER file.
+
+.. describe:: fingerprint <FILE>
+
+    Prints the key fingerprint (SHA-256 of the public key) of the first certificate in a PEM or DER file, in the format of ``TLS/PinnedFingerprints``:
+
+    .. code-block:: none
+
+        veyon-cli tls fingerprint /var/lib/veyon/tls/host-cert.pem
+
+.. describe:: pins collect <HOST|LOCATION>... [--accept-new] [--accept-changed] [--expect <HOST>=sha256:<FINGERPRINT>] [--dry-run]
+
+    Connects to the given computers (host names, addresses or locations of the configured directory) with TLS and shows the key of each computer and how it relates to ``TLS/PinnedFingerprints`` (see :ref:`SecurityPins`). Pins are written only with ``--accept-new`` (computers without pin) and/or ``--accept-changed`` (computers whose key differs from their pin). ``--accept-changed`` replaces a pin only if the new key has been reviewed and is given with ``--expect``. ``--dry-run`` shows what would be written. Computers that share a name or a key are reported as conflict and never pinned; computers with a temporary key are never pinned.
+
+    .. code-block:: none
+
+        veyon-cli tls pins collect "Room 1"
+        veyon-cli tls pins collect --accept-new "Room 1"
+        veyon-cli tls pins collect --accept-changed --expect pc01.school.example=sha256:<FINGERPRINT> pc01.school.example
+
+.. describe:: pins list [--json]
+
+    Lists the configured pins.
+
+.. describe:: pins remove <HOST> | --invalid
+
+    Removes all pins of a computer (this revokes its key) or all entries that can't be parsed.
+
+.. describe:: bundle import <FILE> [--yes]
+
+    Shows the CA certificate (subject and key fingerprint), the enrollment address and the modes of a trust bundle and imports it after confirmation (see :ref:`SecurityTrustBundle`). Use ``--yes`` for unattended use; without a terminal it is required.
+
+Commands for the CA host
+++++++++++++++++++++++++
+
+.. describe:: ca create --name <NAME> --backup <FILE> [--organization <ORGANIZATION>] [--url https://<HOST>:<PORT>] [--policy Auto|Approve] [--passphrase-file <FILE>]
+
+    Makes this computer the certificate authority (CA). The CA key is written to the encrypted backup file and verified before anything is stored. Afterwards this computer gets its own certificate, and ``TLS/CaCertificate`` and ``TLS/Enrollment/Url`` are set. Then open the enrollment window and create the trust bundle. If the configuration could not be saved, running the command again completes it.
+
+    .. code-block:: none
+
+        veyon-cli tls ca create --name "Example School" --backup /media/usb/veyon-ca-backup.json
+        veyon-cli tls enrollment open --hours 24
+        veyon-cli tls bundle create --out veyon-trust-bundle.json
+
+.. describe:: ca show [--json]
+
+    Shows the CA, the result of the CA key check, the backup state, an incomplete issue log and the key-theft alarms with the commands to handle them. Exits with ``1`` while alarms exist or the CA key doesn't match, so it can be used for monitoring.
+
+.. describe:: ca acknowledge-alarm <SERIAL>
+
+    Removes a key-theft alarm once the computer has been checked (see :ref:`SecurityKeyTheftAlarm`).
+
+.. describe:: ca export-key <FILE> [--with-issue-log] [--passphrase-file <FILE>]
+
+    Writes and verifies a further encrypted backup of the CA key, optionally with the issue log.
+
+.. describe:: ca import-key <FILE> [--passphrase-file <FILE>]
+
+    Restores a CA backup on a computer without CA (see :ref:`SecurityCaBackup`).
+
+.. describe:: bundle create [--out <FILE>] [--with-modes]
+
+    Writes the trust bundle for the current enrollment window (default file name ``veyon-trust-bundle.json``), readable for the current user only. ``--with-modes`` adds the TLS modes of this computer.
+
+.. describe:: enrollment open [--hours 1-168] | close | status
+
+    Opens the enrollment window (default 24 hours), closes it or shows its state. Opening and closing invalidates the trust bundles created before.
+
+.. describe:: policy show | set Auto|Approve|Closed
+
+    Shows or sets the enrollment policy (see :ref:`SecurityPolicies`).
+
+.. describe:: token revoke-all
+
+    Makes every trust bundle created so far useless for enrollment.
+
+.. describe:: requests list [--all] | approve <NUMBER> [--dns <NAME>]... [--ip <ADDRESS>]... | deny <NUMBER>
+
+    Lists the waiting enrollment requests (with ``--all`` also issued, denied and expired ones), approves or denies a request. ``--dns`` and ``--ip`` replace the names of the certificate.
+
+.. describe:: issued list [--state issued|superseded|revoked] [--csv] | compact <NAME> [--revoke-unexpired]
+
+    Lists the issued certificates. ``compact`` removes the superseded certificates of a computer from the issue log; ``--revoke-unexpired`` adds those that are still valid to ``TLS/RevokedSerials``.
+
+.. describe:: reset-host <NAME>
+
+    Issues the next certificate request for this name within 24 hours without approval, e.g. after reinstalling the computer. The request still needs an open enrollment window, a policy other than ``Closed`` and a current trust bundle on the computer, and the computer must be known from the directory (see :ref:`requesting a new certificate <SecurityNewCertificate>`).
+
+.. describe:: revoke <SERIAL|NAME>
+
+    Revokes a certificate or all certificates of a computer and adds them to ``TLS/RevokedSerials``. Distribute the configuration afterwards (see :ref:`SecurityRevocation`).
 
 
 .. index:: WebAPI server
