@@ -1,0 +1,20 @@
+// Veyon 4.12: certificate lifecycle. Render: dot -Tpng -Gdpi=110 pki.dot -o ../pki-overview.png
+digraph pki {
+	graph [rankdir=LR, fontname="Helvetica", fontsize=12, nodesep=0.45, ranksep=0.9, pad=0.2];
+	node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#ffffff", color="#4a6fa5"];
+	edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+	ca [label="CA host\nCA key + backup\nenrollment window · policy\nissue log", fillcolor="#fff8e6", color="#c08a00"];
+	bundle [label="Trust bundle\nveyon-trust-bundle.json\nCA certificate · enrollment address\nenrollment token", shape=note, fillcolor="#f7f7f7", color="#888888"];
+	host [label="Every Veyon computer\nVeyon Service creates key,\nrequests and renews\nits certificate"];
+	master [label="Veyon Master\nverifies the certificate\n(CA, name, revocation)", fillcolor="#eaf6ea", color="#3d8b3d"];
+	admin [label="Administrator", shape=ellipse, fillcolor="#f2ecf7", color="#7a4a9a"];
+
+	ca -> bundle [label=" export"];
+	bundle -> host [label=" import (configurator,\n CLI, configuration management)"];
+	bundle -> master [label=" import"];
+	host -> ca [label=" enroll (token, window open)\n renew (proof of the current key)"];
+	ca -> host [label=" certificate"];
+	master -> host [label=" TLS connection"];
+	admin -> ca [label=" approve · revoke · alarms"];
+}
