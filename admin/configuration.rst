@@ -22,9 +22,11 @@ The settings on the configuration page :ref:`RefService` influence the functiona
 
 All settings on configuration page :ref:`RefMaster` only affect the behavior and functions of the Veyon Master application and apply system-wide for all users.
 
+The configuration page :guilabel:`Connection security` shows the state of the connection encryption of this computer and allows setting up the verification of computers with pinned keys or a certificate authority. It is described in chapter :ref:`Security`.
+
 .. index:: Quick start
 
-.. hint:: For a quick start to get to know the software you only need to add a location and individual computers on configuration page :ref:`ConfLocationsAndComputers`. After the configuration has been :ref:`exported to all computers <ConfImportExport>` the Veyon Master application can already be started and used. It should be ensured that the user used at logon exists with the same password on all computers.
+.. hint:: For a quick start to get to know the software you only need to add a location and individual computers on configuration page :ref:`ConfLocationsAndComputers`. After the configuration has been :ref:`exported to all computers <ConfImportExport>` the Veyon Master application can already be started and used. It should be ensured that the user used at logon exists with the same password on all computers. For a complete setup including connection security follow chapter :ref:`GettingStarted`.
 
 .. index:: Authentication, Authentication methods
 
@@ -44,9 +46,11 @@ Basically Veyon offers two different authentication methods: key file authentica
 
 **Key file authentication** is based on `Public-Key-Cryptography <https://en.wikipedia.org/wiki/Public-key_cryptography>`_, meaning that a public key and a associated private key are used. Only certain users may have access to the private key. On each connection request the Veyon Service sends a random character sequence to Veyon Master, which Veyon Master has to sign cryptographically using the private key. The signature is sent back to the Veyon Service and verified with the corresponding public key. This verification only succeeds if the signature was generated with the appropriate private key. The authenticity of the counterpart is then guaranteed. If the signature verification fails, the connection is closed.
 
-With **logon authentication** Veyon Master encrypts the username and password of the accessing user (e.g. teacher) and sends this data to the Veyon Service on the remote computer. The Veyon Service then initiates an internal user login on the local system using the decrypted credentials. If successful, the username and password are correct and the authenticity of the counterpart is ensured. If the login fails, the connection is closed. **This method requires identical user accounts to exist on all computers.** Therefore, the use of this method only makes sense in conjunction with a central (user) directory service such as ActiveDirectory or LDAP.
+With **logon authentication** Veyon Master sends the username and password of the accessing user (e.g. teacher) through the encrypted connection to the Veyon Server on the remote computer. The Veyon Service then checks the credentials with the operating system of this computer. If successful, the username and password are correct and the authenticity of the counterpart is ensured. If the login fails, the connection is closed. **This method requires identical user accounts to exist on all computers.** Therefore, the use of this method only makes sense in conjunction with a central (user) directory service such as ActiveDirectory or LDAP.
 
 Both methods have advantages and disadvantages so the choice of the right method depends on the environment, security requirements and desire for user comfort.
+
+.. note:: Starting with Veyon 4.12 the password for logon authentication is only sent to computers with verified identity once connection security has been set up (see :ref:`SecurityCredentialRule`). With key file authentication the signature is bound to the certificate of the accessed computer and therefore can't be relayed to another computer. Key file authentication has the additional advantage that the teacher's password never reaches the student computers.
 
 .. index:: Key file authentication, Public-key-cryptography, Public key, Private key, Key file
 
@@ -76,7 +80,8 @@ Both methods have advantages and disadvantages so the choice of the right method
 +=================================================+=================================================+
 | * easy and effortless setup                     | * login with username and password necessary    |
 | * identity of counterpart can be assured,       |   whenever Veyon Master is used                 |
-|   allowing to use :ref:`AccessControlRules`     |                                                 |
+|   allowing to use :ref:`AccessControlRules`     | * the password reaches every accessed computer; |
+|                                                 |   requires verified connection security         |
 +-------------------------------------------------+-------------------------------------------------+
 
 The respective authentication method can be chosen and configured as described in section :ref:`RefAuthentication` in the configuration reference.
@@ -126,7 +131,7 @@ The list on the right contains all computers stored for the currently selected l
 LDAP
 ----
 
-All information about connecting Veyon to an LDAP-compatible server such as *OpenLDAP* or *Active Directory* can be found in chapter :ref:`LDAP`.
+All information about connecting Veyon to an LDAP-compatible server such as *OpenLDAP* or *Active Directory* can be found in chapter :ref:`LDAP`. The bind password is stored in the secret store of each computer and must be distributed with an encrypted configuration export (see below).
 
 
 .. index:: Export configuration, Import configuration, Load settings, Save settings
@@ -139,6 +144,12 @@ Importing/exporting a configuration
 An imported prerequisite for the use of Veyon is an identical configuration on all computers. Transferring the Veyon configuration to another computer can be done manually at first, but should be automated later. Different methods are available for both ways.
 
 In the Veyon Configurator you can find the entry :guilabel:`Save settings to file` in the :guilabel:`File` menu. This entry allows exporting the current configuration to a file in JSON format. This file can be imported to another computer using the entry :guilabel:`Load settings from file` in the same menu. Please note, that the settings are loaded into the user interface during the import, but are applied and saved in the system only after the :guilabel:`Apply` button has been pressed.
+
+.. index:: Secrets in configuration export
+
+Starting with Veyon 4.12 passwords such as the LDAP bind password are stored in a secret store instead of the configuration (see :ref:`SecuritySecretStore`). An exported configuration therefore contains no passwords. To transfer them, export the configuration with ``veyon-cli config export <FILE> --include-secrets``, which adds the passwords encrypted with a passphrase, and import it with ``veyon-cli config import <FILE> --include-secrets`` (see :ref:`ConfigurationManagement`).
+
+The settings for connection security (modes, CA certificate, pins, revoked certificates) are part of the configuration. The trust bundle of a certificate authority is distributed separately, see :ref:`SecurityTrustBundle`.
 
 The :ref:`ConfigurationManagement` module of the :ref:`CommandLineInterface` can be used to automate/script configuration import and export.
 
@@ -157,3 +168,5 @@ In some error situations it may be advisable to completely reset the Veyon confi
 Alternatively the configuration can also be reset using the :ref:`ConfigurationManagement` module of the :ref:`CommandLineInterface`.
 
 Furthermore the saved configuration can be reset on operating system level. On Linux the file :file:`/etc/xdg/Veyon Solutions/Veyon.conf` has to be deleted, while on Windows the registry key :file:`HKLM\\Software\\Veyon Solutions` and all of its subkeys have to be deleted.
+
+Resetting the configuration in Veyon Configurator or with ``veyon-cli config clear`` also removes the stored passwords, but keeps the host key, certificate and enrollment token of the computer and, on the CA host, the certificate authority. Deleting the configuration on operating system level leaves the secret store (:file:`/etc/veyon/secrets.d` or :file:`%ProgramData%\\Veyon\\secrets`) untouched.

@@ -20,14 +20,29 @@ All computers must be connected through a TCP-/IP-compatible network. Both wired
 From a software point of view, an up-to-date operating system supported by the manufacturer or the community must be used. The following operating systems are supported:
 
 * Windows 10 or 11 (32/64 Bit)
-* Linux with at least version 5.15 of Qt
-    * Debian 11 or newer
+* Linux with at least version 5.15 of Qt and OpenSSL 1.1.1 or newer
+    * Debian 12 or newer
     * Ubuntu 22.04 or newer
     * openSUSE Leap 16.0 or newer, openSUSE Tumbleweed
-    * Fedora 43 or newer
+    * Fedora 44 or newer
     * RHEL 8 or newer (and compatible distributions)
 
 The mixed operation of Veyon on Windows and Linux computers works without any restrictions.
+
+.. note:: Veyon 4.12 no longer supports Debian 11. Computers that can't be upgraded stay on Veyon 4.11 and can't be accessed by Veyon Master 4.12 with its default settings, see :ref:`UpgradeTo412`.
+
+.. index:: OpenSSL, TLS libraries
+
+Veyon encrypts its connections with TLS through the OpenSSL backend of Qt. The Windows packages contain the required libraries; on Linux the OpenSSL libraries of the distribution are used. If they are missing, Veyon Master reports at start that it can't connect to any computer.
+
+.. index:: Firewall, Network ports
+
+Network requirements
+--------------------
+
+Veyon Master connects to every computer on TCP port 11100, demo clients connect to TCP port 11400 of the computer whose screen is shown. On Windows the installer configures the Windows firewall accordingly. On Linux open these ports in the host firewall of all computers. All ports and connections are listed in section :ref:`ArchitectureNetwork`.
+
+If you use a certificate authority (see :ref:`Security`), one computer – the CA host – additionally accepts connections on TCP port 11010 from all computers. Plan this computer before the rollout (:ref:`SecurityCaHost`): it needs a fully qualified DNS name that all computers resolve, must be reachable from all computers and must be protected against access by students.
 
 Preparing the installation
 --------------------------
@@ -41,12 +56,18 @@ Run the installer file with administrative privileges and follow the displayed i
 
 After the installation is finished the *Veyon Configurator* is started by default. This program allows setting up and customize your Veyon installation. In the next chapter :ref:`Configuration` the usage is described in detail.
 
+After the installation the Veyon Service creates a key and a self-signed certificate for the computer, so that all connections are encrypted from the beginning. To verify the computers, set up connection security as described in chapter :ref:`Security`.
+
 Installation on a Linux computer
 --------------------------------
 
 .. index:: Linux
 
 The installation of Veyon on Linux differs depending on the distribution used. If Veyon is available in the package archive of your distribution you can install the program through the appropriate software management application. Alternatively up-to-date binary packages for most major distributions are available at the `Veyon download page <https://veyon.io/download/>`_. In all other cases it's always possible to build and install a current version of Veyon from source. For further information please visit the `Github page of Veyon <https://github.com/veyon/veyon/>`_.
+
+The Linux packages install the file :file:`/usr/lib/sysctl.d/11-veyon-ptrace.conf`, which sets ``kernel.yama.ptrace_scope`` to ``1``. This is required for the host key in Wayland sessions, see :ref:`PlatformWayland`.
+
+Linux packages have no installer parameters. Use :ref:`Veyon CLI <CommandLineInterface>` with your configuration management to import the configuration (``veyon-cli config import``) and the trust bundle (``veyon-cli tls bundle import --yes``).
 
 
 .. index:: Automated installation, Unattended installation, Silent installation, Uninstallation, Uninstalling
@@ -152,6 +173,19 @@ Automated installation without creating a start menu folder:
 .. code-block:: none
 
     veyon-x.y.z-win64-setup.exe /S /NoStartMenuFolder
+
+Import the encrypted secrets of a configuration file (e.g. the LDAP bind password) and a trust bundle after a silent installation. The configuration file has been exported with ``veyon-cli config export <FILE> --include-secrets``; the passphrase is read from the first line of the passphrase file:
+
+.. code-block:: none
+
+    veyon-x.y.z-win64-setup.exe /S /ApplyConfig=%cd%\MyConfig.json
+    "C:\Program Files\Veyon\veyon-wcli.exe" config import %cd%\MyConfig.json --include-secrets --passphrase-file %cd%\passphrase.txt
+    "C:\Program Files\Veyon\veyon-wcli.exe" tls bundle import --yes %cd%\veyon-trust-bundle.json
+    "C:\Program Files\Veyon\veyon-wcli.exe" service restart
+
+``/ApplyConfig`` imports the configuration without the encrypted secrets, the second command adds them. The trust bundle sets the CA certificate and the enrollment address; the Veyon Service then requests the certificate of the computer automatically.
+
+.. attention:: The passphrase file and the trust bundle are secrets. Copy them from a share students can't read and delete local copies after the installation (see :ref:`SecurityTrustBundle`).
 
 Automated installation without the Interception driver:
 
