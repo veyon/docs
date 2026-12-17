@@ -123,7 +123,7 @@ Starting with Veyon 4.11.6 the installer returns the following exit codes, which
   * - ``0``
     - Installation successful
   * - ``1``
-    - The configuration file specified with ``/ApplyConfig`` could not be imported; since Veyon 4.12 also if the trust bundle specified with ``/TrustBundle`` could not be imported, one of these parameters is given without =<FILE> or with an empty value, or Veyon CLI could not be started
+    - The configuration file specified with ``/ApplyConfig`` could not be imported; since Veyon 4.12 also if the trust bundle specified with ``/TrustBundle`` could not be imported, one of these parameters is given without ``=<FILE>``, with an empty value or quoted as a whole, or Veyon CLI could not be started
   * - ``740``
     - The installer has not been run with administrative privileges
 
@@ -132,7 +132,7 @@ In *silent* mode error messages no longer block the installation, since starting
 The file names given with ``/ApplyConfig`` and ``/TrustBundle`` must follow these rules:
 
 * Specify an **absolute path**. Veyon CLI is called with a directory below the installation directory as working directory, so relative paths fail. Use the ``%cd%`` variable as in the examples below or write the full path.
-* **Quote the value** if it contains a ``/`` character, e.g. ``/TrustBundle="//server/share/veyon-trust-bundle.json"``. Otherwise the installer cuts the value at the next ``/`` because it takes it for the next parameter. Quote only the value, never the whole parameter: ``"/TrustBundle=…"`` is not recognized and is ignored without an error. Paths with backslashes (``\\server\share\…``) need no quotes.
+* **Quote the value** if it contains a ``/`` character, e.g. ``/TrustBundle="//server/share/veyon-trust-bundle.json"``. Otherwise the installer cuts the value at the next ``/`` because it takes it for the next parameter. Quote only the value, never the whole parameter: ``"/TrustBundle=…"`` is an error (exit code ``1``). Paths with backslashes (``\\server\share\…``) need no quotes.
 
 Examples
 ++++++++
