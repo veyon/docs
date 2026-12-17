@@ -276,6 +276,11 @@ Start Veyon Configurator on the future CA host, open the page :guilabel:`Connect
 
 2. **Certificate authority on this computer:** shows the name and addresses of this computer and the *enrollment address*. Adjust the address if the computers reach the CA host under another name. The page warns about IP addresses, names without domain and ``.local`` names.
 
+   .. image:: images/pki-wizard-ca-host.png
+      :alt: Wizard page "Certificate authority on this computer" with the computer name, its address, the enrollment address and the hint to allow TCP port 11010 in the firewall
+      :scale: 75 %
+      :align: center
+
 3. **Backup of the CA key:** enter a passphrase (at least 12 characters) and a file name, then click :guilabel:`Create backup`. The wizard writes the encrypted backup, reads it back and verifies it. Store the backup and the passphrase in a safe place outside this computer and confirm it with the check box.
 
    .. image:: images/pki-wizard-backup.png
