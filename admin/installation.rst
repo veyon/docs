@@ -123,7 +123,7 @@ Starting with Veyon 4.11.6 the installer returns the following exit codes, which
   * - ``0``
     - Installation successful
   * - ``1``
-    - The configuration file specified with ``/ApplyConfig`` could not be imported; since Veyon 4.12 also if the trust bundle specified with ``/TrustBundle`` could not be imported, the value of one of these parameters is empty or Veyon CLI could not be started
+    - The configuration file specified with ``/ApplyConfig`` could not be imported; since Veyon 4.12 also if the trust bundle specified with ``/TrustBundle`` could not be imported, one of these parameters is given without =<FILE> or with an empty value, or Veyon CLI could not be started
   * - ``740``
     - The installer has not been run with administrative privileges
 
