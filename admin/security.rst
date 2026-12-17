@@ -329,7 +329,7 @@ The trust bundle ``veyon-trust-bundle.json`` contains the CA certificate, the en
 
 * Veyon Configurator: page :guilabel:`Connection security`, tab :guilabel:`Status`, :guilabel:`Import trust bundle…`, then :guilabel:`Apply`.
 * Command line: ``veyon-cli tls bundle import veyon-trust-bundle.json`` (add ``--yes`` for unattended use; on Windows use ``veyon-wcli``).
-* Windows installer: ``/TrustBundle=<FILE>`` imports the bundle during the installation (see :ref:`AutoInstall`).
+* Windows installer: ``/TrustBundle=<FILE>`` imports the bundle during the installation (absolute path; see :ref:`AutoInstall`). Pass it only for the first installation or a deliberate re-import, not with every upgrade: each run replaces the CA certificate, the token and the modes.
 * Software distribution or configuration management: run the command above with ``--yes`` after the installation.
 
 Importing requires administrator privileges. An interactive import shows the subject and the key fingerprint of the CA: compare it with the fingerprint on the tab :guilabel:`Certificate authority` of the CA host. Within a minute after the import the Veyon Service requests the certificate; the tab :guilabel:`Status` shows the progress.

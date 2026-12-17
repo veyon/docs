@@ -98,9 +98,9 @@ The following command line parameters are supported:
   * - ``/D=<DIRECTORY>``
     - Install to the specified directory (must be the last argument)
   * - ``/ApplyConfig=<FILE>``
-    - Import and apply the specified configuration file after the installation
+    - Import and apply the specified configuration file after the installation (absolute path, see below)
   * - ``/TrustBundle=<FILE>``
-    - Import the specified trust bundle of the certificate authority after the installation (since Veyon 4.12, see :ref:`SecurityTrustBundle`). It is imported after ``/ApplyConfig``, so the connection modes of the bundle take precedence, and before the Veyon Service starts, which then requests the certificate of the computer automatically.
+    - Import the specified trust bundle of the certificate authority after the installation (since Veyon 4.12, see :ref:`SecurityTrustBundle`). It is imported after ``/ApplyConfig``, so the connection modes of the bundle take precedence, and before the Veyon Service starts, which then requests the certificate of the computer automatically. Every installation run with this parameter imports the bundle again and replaces the CA certificate, the enrollment token and the connection modes; see below.
   * - ``/NoMaster``
     - Do not install the Veyon Master component
   * - ``/NoInterception``
@@ -123,11 +123,16 @@ Starting with Veyon 4.11.6 the installer returns the following exit codes, which
   * - ``0``
     - Installation successful
   * - ``1``
-    - The configuration file specified with ``/ApplyConfig`` or the trust bundle specified with ``/TrustBundle`` could not be imported
+    - The configuration file specified with ``/ApplyConfig`` or the trust bundle specified with ``/TrustBundle`` could not be imported, the value of one of these parameters is empty or Veyon CLI could not be started
   * - ``740``
     - The installer has not been run with administrative privileges
 
-In *silent* mode error messages no longer block the installation, since starting with Veyon 4.11.6 they are confirmed automatically.
+In *silent* mode error messages no longer block the installation, since starting with Veyon 4.11.6 they are confirmed automatically. In interactive mode the installer shows a message box for these errors. The installer doesn't write a log file, so evaluate the exit code.
+
+The file names given with ``/ApplyConfig`` and ``/TrustBundle`` must follow these rules:
+
+* Specify an **absolute path**. Veyon CLI is called with the installation directory as working directory, so relative paths are resolved against it and fail. Use the ``%cd%`` variable as in the examples below or write the full path.
+* **Quote the value** if it contains a ``/`` character, e.g. ``/TrustBundle="//server/share/veyon-trust-bundle.json"``. Otherwise the installer cuts the value at the next ``/`` because it takes it for the next parameter.
 
 Examples
 ++++++++
@@ -162,7 +167,7 @@ Import and apply a given Veyon configuration automatically after the installatio
 
     veyon-x.y.z-win64-setup.exe /S /ApplyConfig=%cd%\MyConfig.json
 
-.. important:: You must specify an absolute path for the configuration file, since the internally called command line tool (*Veyon CLI*) is executed with in a different working directory. Please use either the suggested ``%cd%``-variable or replace with an absolute path.
+.. important:: You must specify an absolute path for the configuration file, since the internally called command line tool (*Veyon CLI*) is executed in a different working directory. Please use either the suggested ``%cd%`` variable or replace it with an absolute path.
 
 Automated installation without the Veyon Master component:
 
@@ -183,6 +188,8 @@ Automated installation with a configuration file and the trust bundle of the cer
     veyon-x.y.z-win64-setup.exe /S /ApplyConfig=%cd%\MyConfig.json /TrustBundle=%cd%\veyon-trust-bundle.json
 
 The trust bundle sets the CA certificate and the enrollment address; the Veyon Service then requests the certificate of the computer automatically.
+
+.. note:: Pass ``/TrustBundle`` only for the first installation or when the computer is deliberately to trust a new or restored CA. Every installation run with this parameter imports the bundle again and replaces the CA certificate, the enrollment token and the connection modes with the contents of the bundle, which may be outdated by then. Deployment scripts for upgrades should therefore omit it.
 
 Additionally import the encrypted secrets of the configuration file (e.g. the LDAP bind password). The configuration file has been exported with ``veyon-cli config export <FILE> --include-secrets``; the passphrase is read from the first line of the passphrase file:
 

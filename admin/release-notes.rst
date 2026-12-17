@@ -39,7 +39,7 @@ Veyon 4.12 focuses on the security of the connections between the computers and 
     - Demo mode uses encrypted connections with a key that is created for each demo.
     - Veyon Master shows the connection state of each computer on its tile, in its tooltip and in the status bar.
     - The new configuration page :guilabel:`Connection security` and the new CLI module ``tls`` (see :ref:`CLITls`) have been added.
-    - The Windows installer imports a trust bundle given with the new parameter ``/TrustBundle=<FILE>`` (see :ref:`AutoInstall`).
+    - The Windows installer imports a trust bundle given with the new parameter ``/TrustBundle=<FILE>`` (see :ref:`AutoInstall`). Empty values of ``/ApplyConfig`` and ``/TrustBundle`` and a Veyon CLI that can't be started are now treated as errors (exit code 1).
 * Credentials and configuration
     - Passwords and keys (e.g. the LDAP bind password, the password of an external VNC server, host keys and the CA key) are stored in a secret store which only administrators can read instead of the configuration (:ref:`SecuritySecretStore`). Existing values are moved automatically.
     - ``veyon-cli config export`` and ``import`` transfer secrets only with ``--include-secrets`` and protected by a passphrase.
