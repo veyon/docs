@@ -12,7 +12,7 @@ The Veyon Entra ID Connector add-on extends Veyon Master to read devices and the
 Initial setup
 -------------
 
-First of all the Veyon Add-ons package needs to be installed. Make sure to download and install the version corresponding to your Veyon installation, i.e. the version numbers of Veyon and Veyon Add-ons have to match exactly (e.g. Veyon 4.11.6 requires Veyon Add-ons 4.11.6). Please refer to :ref:`DeployingAddons` for further information.
+First of all the Veyon Add-ons package needs to be installed. Make sure to download and install the version corresponding to your Veyon installation, i.e. the version numbers of Veyon and Veyon Add-ons have to match exactly (e.g. Veyon 4.12.0 requires Veyon Add-ons 4.12.0). Please refer to :ref:`DeployingAddons` for further information.
 
 After the installation has completed, you'll see some new configuration pages in the Veyon Configurator program. One of them is called :guilabel:`Entra ID Connector` and allows to set up the add-on:
 
@@ -80,9 +80,23 @@ You can now verify that the tenant ID, application ID and client secret are corr
 
 .. note:: Up to Veyon Add-ons 4.11.5 client secrets containing special characters (e.g. ``+`` or ``&``) were transmitted incorrectly so that no access token could be obtained. Starting with Veyon Add-ons 4.11.6 such secrets work as well.
 
-.. hint:: A good alternative to client secrets are client certificates. This allows storing the secret at a specific location where you can set access permissions as desired. Otherwise the client secret is stored (encrypted) as part of the Veyon Configuration.
+.. hint:: A good alternative to client secrets are client certificates, which can be valid for a longer period and can't be used without the private key.
 
-To use a client certificate, upload the certificate in the :guilabel:`Certificates & secrets` page of the app registration, change the :guilabel:`Client credential type` to :guilabel:`Client certificate with private key file` and enter the :guilabel:`Client certificate path`. The file has to be in PEM format and contain both the certificate and the unencrypted private key.
+To use a client certificate, upload the certificate in the :guilabel:`Certificates & secrets` page of the app registration, change the :guilabel:`Client credential type` to :guilabel:`Client certificate with private key file` and enter the :guilabel:`Client certificate path`. The file has to be in PEM format and contain both the certificate and the unencrypted private key. Starting with Veyon Add-ons 4.12 you can click :guilabel:`Import` to store the private key in the secret store of the computer instead; the file can be deleted afterwards. An imported key takes precedence over the certificate file.
+
+.. _EntraIdCredentials:
+
+Credentials in Veyon 4.12
++++++++++++++++++++++++++
+
+Starting with Veyon 4.12 the client secret and an imported private key are kept in the secret store of each computer (see :ref:`SecuritySecretStore`) instead of the configuration:
+
+* The fields show the state of the secret instead of its value; changing it requires administrator privileges. A client secret configured with an earlier version is moved into the secret store automatically. Since earlier configuration exports and group policies contain the client secret in a form which can be decrypted with the public default key, create a new client secret after the upgrade and delete the old one in the Azure Portal.
+* Veyon Master and the Veyon Server don't read the credentials themselves but query Entra ID through the local Veyon Service (see :ref:`RefDirectoryAccess`). Therefore the Veyon Service must be running on every computer with Veyon Master, and the access control must allow access to the own computer.
+* Distribute the credentials to the other computers with ``veyon-cli config export --include-secrets`` and ``veyon-cli config import --include-secrets``. A plain configuration export doesn't contain them.
+* The license of the add-on is checked where the directory is queried, i.e. in the Veyon Service.
+
+If Entra ID can't be queried, Veyon Master shows an error instead of the devices, and access control rules which need the groups of a user deny the access (see :ref:`AccessControlRules`). Access control rules match Entra ID groups by their display name, which is not unique. Restrict the groups used by Veyon with the :guilabel:`User groups filter`, e.g. ``securityEnabled eq true``, so that only groups managed by administrators are taken into account.
 
 Further settings
 ----------------
