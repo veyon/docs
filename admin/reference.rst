@@ -82,6 +82,11 @@ Directory access
 
 Starting with Veyon 4.12, programs without administrator privileges such as Veyon Master no longer read the credentials of directory backends (e.g. the LDAP bind password or the Entra ID client secret). Instead they query computers, locations and user groups through the Veyon Service, which is the only process that reads these credentials. The built-in network object directory and the default user groups backend don't need credentials and are still queried directly. See section :ref:`ArchitectureDirectoryBroker` for background information. These settings are only shown in advanced view mode.
 
+.. image:: images/general-directory-access.png
+   :alt: Section "Directory access" on the page "General" with the mode "Automatic" and the field "Veyon Service host"
+   :scale: 75 %
+   :align: center
+
 .. index:: Directory access mode
 
 Mode

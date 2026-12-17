@@ -45,7 +45,18 @@ All settings are made on the configuration page :guilabel:`Connection security` 
 * :guilabel:`Certificate authority`: set up or restore a CA, or manage the CA on the CA host.
 * :guilabel:`Enrollment requests` and :guilabel:`Issued certificates`: only on the CA host and with administrator privileges.
 
-Without administrator privileges the settings can't be changed, and a notice says that administrator privileges are required to change connection security settings. As long as connection security has not been set up, Veyon Configurator also shows an info bar with the buttons to set it up.
+.. image:: images/security-status-tab.png
+   :alt: Tab "Status" of a computer with a self-signed certificate: host certificate, key fingerprint, the hint that other computers can't verify this computer yet, the connection modes, no trust anchors and no pinned keys, and the buttons "Check" and "Import trust bundle…"
+   :scale: 75 %
+   :align: center
+
+
+Without administrator privileges the settings can't be changed, and a notice says that administrator privileges are required to change connection security settings. As long as connection security has not been set up, Veyon Configurator also shows an info bar with the buttons to set it up:
+
+.. image:: images/security-info-bar.png
+   :alt: Info bar "Connection security is not set up" with the buttons "Set up…" and "Not now"
+   :scale: 75 %
+   :align: center
 
 
 .. index:: Server mode, Client mode, Connection modes
@@ -56,6 +67,12 @@ Connection modes
 ----------------
 
 Two settings on the :guilabel:`Settings` tab control whether TLS is used:
+
+.. image:: images/security-settings-tab.png
+   :alt: Tab "Settings" with the connection modes, the credential rule, the button "Harden (require verified TLS)…", the table of pinned server keys, the revoked certificates and the setting "Connecting by IP address"
+   :scale: 75 %
+   :align: center
+
 
 :guilabel:`Incoming connections (this computer)` (``TLS/ServerMode``)
     * :guilabel:`Disabled`: this computer accepts unencrypted connections only.
@@ -91,24 +108,50 @@ Connection states in Veyon Master
 
 Veyon Master shows the state of every connection with an icon on the computer tile and a line ``Connection: …`` in the tooltip:
 
+.. image:: images/master-tiles-security.png
+   :alt: Computer tiles in Veyon Master with the connection security icons: verified, not verified, unencrypted, temporary key, no encryption support, password not sent, pin mismatch, expired certificate and two computers without icon
+   :scale: 60 %
+   :align: center
+
 .. list-table::
-  :widths: 32 68
+  :widths: 8 28 64
   :header-rows: 1
 
-  * - State
+  * - Icon
+    - State
     - Meaning
-  * - encrypted, identity verified
+  * - |tls-verified|
+    - encrypted, identity verified
     - The key is pinned, or the certificate was issued by the configured CA for this computer.
-  * - encrypted, identity not verified
+  * - |tls-unverified|
+    - encrypted, identity not verified
     - Encrypted, but neither a pin nor a CA certificate is configured on the teacher computer. As soon as one pin or a CA certificate is configured, Veyon Master refuses every computer it can't verify (``pin-mismatch`` or ``untrusted-ca``) instead of showing this state.
-  * - encrypted with a temporary key, identity not verifiable
+  * - |tls-unverified|
+    - encrypted with a temporary key, identity not verifiable
     - The computer has no host key and uses a temporary key (see below). Encrypted, but the identity can't be verified, and the :guilabel:`Log in` feature is not available.
-  * - unencrypted
+  * - |tls-unencrypted|
+    - unencrypted
     - Only with outgoing connections set to :guilabel:`Disabled`.
-  * - failed
-    - The tile shows the reason. Identity problems are only shown as *Security problem – please contact your administrator*; the error code is shown in the tooltip. Teachers can't accept or pin keys.
+  * - |tls-no-tls| |tls-problem|
+    - failed
+    - The tile shows the reason. The red cross stands for *No encrypted connection* and *Password not sent*, the red exclamation mark for a security problem. Identity problems are only shown as *Security problem – please contact your administrator*; the error code is shown in the tooltip. Teachers can't accept or pin keys.
 
 A computer that only speaks unencrypted (Veyon 4.11 or older, or incoming connections set to :guilabel:`Disabled`) is shown with "No encrypted connection – update Veyon on this computer to 4.12". The status bar of Veyon Master shows how many computers have no verified identity, how many refuse logon passwords and how many have no encryption support; clicking it filters the computers. The error codes are explained in :ref:`TroubleshootingTls`.
+
+.. image:: images/master-status-bar-security.png
+   :alt: Status bar entry "5 computer(s) without verified identity, 2 refuse logon passwords"
+   :align: center
+
+.. |tls-verified| image:: images/tls-icon-verified.png
+   :alt: green check mark
+.. |tls-unverified| image:: images/tls-icon-unverified.png
+   :alt: blue question mark
+.. |tls-unencrypted| image:: images/tls-icon-unencrypted.png
+   :alt: orange open lock
+.. |tls-no-tls| image:: images/tls-icon-no-tls.png
+   :alt: red cross
+.. |tls-problem| image:: images/tls-icon-problem.png
+   :alt: red exclamation mark
 
 .. index:: Temporary key, Ephemeral key
 
@@ -145,6 +188,12 @@ A pin is an entry ``<computer>=sha256:<fingerprint>`` in ``TLS/PinnedFingerprint
 The table :guilabel:`Pinned server keys` on the :guilabel:`Settings` tab lists the pins. You can add pins in three ways:
 
 * :guilabel:`Collect from computers…` connects to computers of the directory, to entered computers or to network ranges, shows their keys and pins the selected ones with :guilabel:`Accept selected`.
+
+  .. image:: images/security-pin-collect.png
+     :alt: Dialog "Collect from computers" with locations, computer names, network ranges and the list of found computers with fingerprint, certificate type and the states new, differs, matches, unreachable and no TLS
+     :scale: 75 %
+     :align: center
+
 * :guilabel:`Add from certificate file…` reads the key from a certificate file (e.g. :file:`host-cert.pem` copied from the computer).
 * :guilabel:`Add…` takes the computer name and the fingerprint (shown by ``veyon-cli tls fingerprint`` on the computer).
 
@@ -226,6 +275,7 @@ Start Veyon Configurator on the future CA host, open the page :guilabel:`Connect
       :align: center
 
 2. **Certificate authority on this computer:** shows the name and addresses of this computer and the *enrollment address*. Adjust the address if the computers reach the CA host under another name. The page warns about IP addresses, names without domain and ``.local`` names.
+
 3. **Backup of the CA key:** enter a passphrase (at least 12 characters) and a file name, then click :guilabel:`Create backup`. The wizard writes the encrypted backup, reads it back and verifies it. Store the backup and the passphrase in a safe place outside this computer and confirm it with the check box.
 
    .. image:: images/pki-wizard-backup.png
@@ -243,7 +293,14 @@ Start Veyon Configurator on the future CA host, open the page :guilabel:`Connect
       :align: center
 
 5. **Rollout:** :guilabel:`Recommended` sets incoming connections to at least :guilabel:`Optional` and outgoing connections to at least :guilabel:`TLS (default)` (stricter settings are kept), so lessons are not disrupted while the computers request their certificates. :guilabel:`Keep the current settings` leaves the modes unchanged. :guilabel:`Create` stores the CA.
+
+   .. image:: images/pki-wizard-rollout.png
+      :alt: Wizard page "Rollout" with the options "Recommended" and "Keep the current settings" and the button "Create"
+      :scale: 75 %
+      :align: center
+
 6. **Create:** stores the CA, issues the certificate of this computer, opens the enrollment window and saves the settings. If a step fails, :guilabel:`Retry` continues with this step.
+
 7. **Distribute:** :guilabel:`Export trust bundle…` writes the trust bundle. See :ref:`SecurityTrustBundle`.
 
 Alternatively the CA can be created with ``veyon-cli tls ca create --name <NAME> --backup <FILE>`` (see :ref:`CLITls`), followed by ``veyon-cli tls enrollment open`` and ``veyon-cli tls bundle create``.
@@ -395,6 +452,11 @@ The CA host refuses such a renewal and raises a persistent alarm:
 * the tab :guilabel:`Certificate authority` shows a red row per alarm with the names, both serial numbers, the source address, the time of the first and last attempt and the number of attempts,
 * the tab :guilabel:`Status` shows a red row with a link,
 * ``veyon-cli tls ca show`` lists the alarms and exits with code 1 while alarms exist, so monitoring can check it.
+
+.. image:: images/pki-key-theft-alarm.png
+   :alt: Two key-theft alarms on the tab "Certificate authority", each with the buttons "Revoke and reset host…" and "Acknowledge…"
+   :scale: 75 %
+   :align: center
 
 Nothing is blocked automatically. Check the computer, then:
 

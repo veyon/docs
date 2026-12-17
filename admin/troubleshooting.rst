@@ -109,6 +109,10 @@ Veyon Master shows problems with the connection security on the computer tile an
 *Security problem – please contact your administrator*
     The identity of the computer could not be verified. Veyon Master doesn't offer any way to ignore this. Look up the error code in the tooltip in the following table.
 
+    .. image:: images/master-tooltip-security-problem.png
+       :alt: Tooltip of a computer with the text "Security problem – please contact your administrator" and the line "Connection: failed – server key does not match the pinned fingerprint (pin-mismatch)"
+       :align: center
+
 .. list-table::
    :header-rows: 1
    :widths: 25 35 40
