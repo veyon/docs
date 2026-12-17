@@ -67,7 +67,7 @@ Starting with Veyon 4.12 the connections to the computers are encrypted. A small
 |tls-unencrypted| *unencrypted*
     The connection isn't encrypted because your administrator configured it that way.
 
-If there is a problem, a message is displayed on the computer:
+If there is a problem, the computer shows a red symbol and its tooltip shows a message:
 
 |tls-no-tls| *Password not sent: identity of this computer not verified*
     Veyon didn't send your password to this computer for your protection. Please contact your administrator.
@@ -78,18 +78,18 @@ If there is a problem, a message is displayed on the computer:
 |tls-problem| *Security problem – please contact your administrator*
     Veyon couldn't verify that it is connected to the right computer, so it doesn't connect. Please tell your administrator which computer is affected and the code shown in the tooltip. There is nothing you can or should do yourself.
 
-The status bar shows how many computers are affected, e.g. *3 computers without verified identity, 1 without encryption support*. Clicking this entry shows only these computers.
+The status bar shows how many computers are affected, e.g. *3 computer(s) without verified identity, 1 without encryption support*. Clicking this entry shows only these computers.
 
 .. |tls-verified| image:: images/TlsIconVerified.png
-   :alt: green check mark
+   :alt: lock with green check mark
 .. |tls-unverified| image:: images/TlsIconUnverified.png
-   :alt: blue question mark
+   :alt: lock with blue question mark
 .. |tls-unencrypted| image:: images/TlsIconUnencrypted.png
-   :alt: orange open lock
+   :alt: open orange lock
 .. |tls-no-tls| image:: images/TlsIconNoTls.png
-   :alt: red cross
+   :alt: red lock with cross
 .. |tls-problem| image:: images/TlsIconProblem.png
-   :alt: red exclamation mark
+   :alt: red lock with exclamation mark
 
 
 .. _IdentifyUsers:

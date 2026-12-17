@@ -98,7 +98,7 @@ When using :ref:`logon authentication <ConfLogonAuthentication>`, Veyon requires
 Connection security problems
 ----------------------------
 
-Veyon Master shows problems with the connection security on the computer tile and in its tooltip. Teachers only see a short message, the tooltip contains the error code for the administrator:
+Veyon Master shows problems with the connection security with an icon on the computer tile. The tooltip shows a short message for the teachers and the error code for the administrator:
 
 *Password not sent: identity of this computer not verified*
     The computer was reached, but logon authentication is used and the identity of the computer can't be verified, so Veyon Master doesn't send the password and doesn't connect (see :ref:`SecurityCredentialRule`). Set up the connection security for this computer (certificate or pinned key) or switch to key file authentication.

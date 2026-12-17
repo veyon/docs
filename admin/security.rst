@@ -134,24 +134,24 @@ Veyon Master shows the state of every connection with an icon on the computer ti
     - Only with outgoing connections set to :guilabel:`Disabled`.
   * - |tls-no-tls| |tls-problem|
     - failed
-    - The tile shows the reason. The red cross stands for *No encrypted connection* and *Password not sent*, the red exclamation mark for a security problem. Identity problems are only shown as *Security problem – please contact your administrator*; the error code is shown in the tooltip. Teachers can't accept or pin keys.
+    - The tile shows a red icon, the first line of the tooltip shows the reason. The red cross stands for *No encrypted connection* and *Password not sent*, the red exclamation mark for a security problem. Identity problems are only shown as *Security problem – please contact your administrator*; the error code is shown in the tooltip. Teachers can't accept or pin keys.
 
-A computer that only speaks unencrypted (Veyon 4.11 or older, or incoming connections set to :guilabel:`Disabled`) is shown with "No encrypted connection – update Veyon on this computer to 4.12". The status bar of Veyon Master shows how many computers have no verified identity, how many refuse logon passwords and how many have no encryption support; clicking it filters the computers. The error codes are explained in :ref:`TroubleshootingTls`.
+A computer that only speaks unencrypted (Veyon 4.11 or older, or incoming connections set to :guilabel:`Disabled`) is shown with a red cross and the tooltip "No encrypted connection – update Veyon on this computer to 4.12". The status bar of Veyon Master shows how many computers have no verified identity, how many refuse logon passwords and how many have no encryption support; clicking it filters the computers. The error codes are explained in :ref:`TroubleshootingTls`.
 
 .. image:: images/master-status-bar-security.png
    :alt: Status bar entry "5 computer(s) without verified identity, 2 refuse logon passwords"
    :align: center
 
 .. |tls-verified| image:: images/tls-icon-verified.png
-   :alt: green check mark
+   :alt: lock with green check mark
 .. |tls-unverified| image:: images/tls-icon-unverified.png
-   :alt: blue question mark
+   :alt: lock with blue question mark
 .. |tls-unencrypted| image:: images/tls-icon-unencrypted.png
-   :alt: orange open lock
+   :alt: open orange lock
 .. |tls-no-tls| image:: images/tls-icon-no-tls.png
-   :alt: red cross
+   :alt: red lock with cross
 .. |tls-problem| image:: images/tls-icon-problem.png
-   :alt: red exclamation mark
+   :alt: red lock with exclamation mark
 
 .. index:: Temporary key, Ephemeral key
 
@@ -185,12 +185,12 @@ Pinned server keys
 
 A pin is an entry ``<computer>=sha256:<fingerprint>`` in ``TLS/PinnedFingerprints``. The computer is the DNS name or IP address that Veyon Master connects to, the fingerprint is the SHA-256 hash of the public key of its certificate. A pin is only valid for this computer.
 
-The table :guilabel:`Pinned server keys` on the :guilabel:`Settings` tab lists the pins. You can add pins in three ways:
+The table :guilabel:`Pinned server keys` on the :guilabel:`Settings` tab lists the pins. Entries without a computer or with an invalid fingerprint are shown in red as ignored. You can add pins in three ways:
 
 * :guilabel:`Collect from computers…` connects to computers of the directory, to entered computers or to network ranges, shows their keys and pins the selected ones with :guilabel:`Accept selected`.
 
   .. image:: images/security-pin-collect.png
-     :alt: Dialog "Collect from computers" with locations, computer names, network ranges and the list of found computers with fingerprint, certificate type and the states new, differs, matches, unreachable and no TLS
+     :alt: Dialog "Collect from computers" with the computer names, network ranges and the list of found computers with fingerprint, certificate type and the states new, differs, matches, unreachable and no TLS
      :scale: 75 %
      :align: center
 
@@ -329,7 +329,7 @@ The trust bundle ``veyon-trust-bundle.json`` contains the CA certificate, the en
 
 * Veyon Configurator: page :guilabel:`Connection security`, tab :guilabel:`Status`, :guilabel:`Import trust bundle…`, then :guilabel:`Apply`.
 * Command line: ``veyon-cli tls bundle import veyon-trust-bundle.json`` (add ``--yes`` for unattended use; on Windows use ``veyon-wcli``).
-* Windows installer: ``/TrustBundle=<FILE>`` imports the bundle during the installation (absolute path; see :ref:`AutoInstall`). Pass it only for the first installation or a deliberate re-import, not with every upgrade: each run replaces the CA certificate, the token and the modes.
+* Windows installer: ``/TrustBundle=<FILE>`` imports the bundle during the installation (absolute path; see :ref:`AutoInstall`). Pass it only for the first installation or a deliberate re-import, not with every upgrade: each run replaces the CA certificate, the token and, if contained, the modes.
 * Software distribution or configuration management: run the command above with ``--yes`` after the installation.
 
 Importing requires administrator privileges. An interactive import shows the subject and the key fingerprint of the CA: compare it with the fingerprint on the tab :guilabel:`Certificate authority` of the CA host. Within a minute after the import the Veyon Service requests the certificate; the tab :guilabel:`Status` shows the progress.
@@ -544,10 +544,10 @@ Passwords and keys are no longer stored in the configuration. Veyon 4.12 keeps t
 * **Linux:** :file:`/etc/veyon/secrets.d`, owner root, mode ``0700``; one file per secret, mode ``0600``.
 * **Windows:** :file:`%ProgramData%\\Veyon\\secrets`, accessible only for SYSTEM and administrators, contents additionally encrypted with the Windows data protection API.
 
-The configuration contains only references (``secret:ldap/bindPassword``). In Veyon Configurator password fields show the state (:guilabel:`stored securely`, :guilabel:`not set`, :guilabel:`legacy value, will be migrated`, :guilabel:`changed, will be stored securely when applied`) with the buttons :guilabel:`Change…` and :guilabel:`Remove`; the stored value is never displayed. Without administrator privileges the fields are disabled and show :guilabel:`requires administrator privileges`.
+The configuration contains only references (``secret:ldap/bindPassword``). In Veyon Configurator password fields show the state (:guilabel:`stored securely`, :guilabel:`not set`, :guilabel:`legacy value, will be migrated`, :guilabel:`changed, will be stored securely when applied`) with the buttons :guilabel:`Change…` and :guilabel:`Remove`; the stored value is never displayed. Without administrator privileges the fields are disabled and, unless they hold a legacy value, show :guilabel:`requires administrator privileges`.
 
 .. image:: images/security-secret-field-states.png
-   :alt: The states of a password field: not set, stored securely, legacy value (will be migrated), changed but not applied yet and without administrator privileges, each with the buttons "Change…" and "Remove"
+   :alt: The states of a password field: not set, stored securely, legacy value (will be migrated), changed but not applied yet and without administrator privileges, each with the buttons "Change…" and "Remove" (disabled where not applicable)
    :scale: 75 %
    :align: center
 

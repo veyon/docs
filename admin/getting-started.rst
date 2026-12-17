@@ -89,7 +89,7 @@ If something doesn't work, see :ref:`Troubleshooting`; ``veyon-cli tls check`` s
 Step 5: roll out
 ----------------
 
-1. Install Veyon on all student computers, e.g. silently with ``/ApplyConfig`` and ``/TrustBundle`` (:ref:`AutoInstall`), and import the public key. On Linux import the trust bundle with ``veyon-cli tls bundle import --yes <FILE>``.
+1. Install Veyon on all student computers, e.g. silently with ``/ApplyConfig`` and ``/TrustBundle`` (:ref:`AutoInstall`), and import the public key. On Linux, import the trust bundle with ``veyon-cli tls bundle import --yes <FILE>``.
 2. Check on the CA host (tab :guilabel:`Issued certificates` or ``veyon-cli tls issued list``) that all computers have received their certificates. Approve waiting requests on the tab :guilabel:`Enrollment requests`.
 3. Install the further teacher computers last, with the configuration, the private key (readable by teachers only) and the trust bundle.
 
