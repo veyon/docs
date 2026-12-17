@@ -1,6 +1,60 @@
 Technical glossary
 ==================
 
+Connection security terms
+-------------------------
+
+The following terms are used in chapters :ref:`Architecture` and :ref:`Security`.
+
+.. glossary::
+
+    CA
+      Certificate authority: issues certificates which confirm that a key belongs to a certain computer. Veyon brings its own CA, which runs in the Veyon Service of one computer (the *CA host*). See :ref:`SecurityPki`.
+
+    CA host
+      the computer whose Veyon Service acts as certificate authority. It holds the CA key and answers certificate requests of the other computers at port 11010. See :ref:`SecurityCaHost`.
+
+    Certificate
+      a file which contains the public part of a key together with the names of the computer it belongs to, signed by a CA (or by the key itself for a *self-signed certificate*).
+
+    Directory broker
+      the part of the Veyon Service which answers directory queries (computers, locations, user groups) of programs without administrator privileges, so that only the Veyon Service needs the directory credentials. See :ref:`ArchitectureDirectoryBroker`.
+
+    Enrollment
+      the automatic process in which a computer requests its certificate from the CA and later renews it. See :ref:`SecurityTrustBundle`.
+
+    Enrollment window
+      the period during which the CA accepts certificate requests of new computers. Renewals are possible at any time. See :ref:`SecurityPolicies`.
+
+    Fingerprint
+      a short checksum (SHA-256) of a public key, used to compare and pin keys.
+
+    Host key
+      the private key with which the Veyon Server of a computer proves its identity. It is created automatically and kept in the secret store.
+
+    Pin
+      a fingerprint of a computer's key stored in the configuration of Veyon Master. Veyon Master trusts exactly this key for this computer. See :ref:`SecurityPins`.
+
+    Secret store
+      the protected storage for passwords and keys, readable only by processes with administrator privileges. See :ref:`SecuritySecretStore`.
+
+    Temporary key
+      a key which the Veyon Server creates in memory when it has no usable host key. Connections are encrypted, but the identity of the computer can't be verified. See :ref:`SecurityConnectionStates`.
+
+    TLS
+      Transport Layer Security: the protocol Veyon uses to encrypt connections between computers and to verify their identity.
+
+      .. seealso:: https://en.wikipedia.org/wiki/Transport_Layer_Security
+
+    Trust anchor
+      a CA certificate or a pin configured in Veyon Master. As soon as at least one trust anchor exists, Veyon Master only sends logon passwords to computers whose identity can be verified.
+
+    Trust bundle
+      a file created on the CA host which contains the CA certificate, the address of the CA host and an enrollment token. Importing it makes a computer trust the CA and request its certificate. See :ref:`SecurityTrustBundle`.
+
+General terms
+-------------
+
 From Wikipedia, the free encyclopedia:
 
 .. glossary::

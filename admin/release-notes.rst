@@ -19,6 +19,163 @@ If not using the second method in an automated manner on all computers, the upgr
 
 If configuration keys are renamed, the old keys are always kept for compatibility reasons allowing to switch back to a previous version more easily. There'll be a clean up mechanism in a future release which will remove all legacy configuration keys.
 
+.. _ReleaseNotes412:
+
+Veyon 4.12
+----------
+
+.. important:: **Veyon Master 4.12 requires Veyon 4.12 on all computers.** Veyon Master 4.12 connects to computers with encryption only and can't control computers running Veyon 4.11 or older. Upgrade all controlled computers before the teacher computers, see :ref:`UpgradeTo412`.
+
+Overview
+++++++++
+
+Veyon 4.12 focuses on the security of the connections between the computers and of the stored credentials. The most notable changes are:
+
+* Connection security
+    - All connections between Veyon Master and the computers are encrypted with TLS 1.3 by default. Every computer creates its own host key and a self-signed certificate automatically.
+    - Veyon Master verifies the identity of the computers through pinned keys or certificates of a Veyon certificate authority (CA). A CA can be set up on any computer with the wizard :guilabel:`Set up classroom trust`. Computers request their certificates automatically and renew them before they expire. See :ref:`Security`.
+    - Logon passwords are only sent to computers with verified identity once connection security has been set up (:ref:`SecurityCredentialRule`). The feature :guilabel:`Log in` requires an encrypted connection and follows the same rule; it is never available for unencrypted connections or temporary keys.
+    - Key file authentication is bound to the TLS connection, so a signature can't be relayed to another computer.
+    - Demo mode uses encrypted connections with a key that is created for each demo.
+    - Veyon Master shows the connection state of each computer on its tile, in its tooltip and in the status bar.
+    - The new configuration page :guilabel:`Connection security` and the new CLI module ``tls`` (see :ref:`CLITls`) have been added.
+* Credentials and configuration
+    - Passwords and keys (e.g. the LDAP bind password, the password of an external VNC server, host keys and the CA key) are stored in a secret store which only administrators can read instead of the configuration (:ref:`SecuritySecretStore`). Existing values are moved automatically.
+    - ``veyon-cli config export`` and ``import`` transfer secrets only with ``--include-secrets`` and protected by a passphrase.
+    - Veyon Master and other programs without administrator privileges query LDAP and other directories with credentials through the Veyon Service (:ref:`RefDirectoryAccess`).
+* Service and server
+    - The local communication between the Veyon Service, the Veyon Server and the feature workers uses protected local channels (Unix sockets, named pipes) instead of local network ports (:ref:`ArchitectureIpc`).
+    - The Veyon Server limits connections which haven't authenticated yet and slows down repeated failed authentications (:ref:`TroubleshootingConnectionLimit`).
+    - Log files of the Veyon Service and other privileged programs are written to :file:`/var/log/veyon` or :file:`%ProgramData%\\Veyon\\logs` (:ref:`RefLogFileDirectory`).
+* Linux
+    - In Wayland sessions the screen is captured by the new Veyon Capture helper, so that the Veyon Server can protect its memory (:ref:`PlatformWayland`). The packages set ``kernel.yama.ptrace_scope = 1`` (:ref:`PlatformPtraceScope`).
+    - The screen sharing approval is remembered by default and also works with GNOME 45 or newer.
+    - Logging off, rebooting and powering down users in KDE Plasma sessions uses the ``org.kde.Shutdown`` interface of current Plasma versions.
+    - Debian 11 is no longer supported.
+* LDAP and built-in directory
+    - The DNS name of a computer can be stored in the directory (:guilabel:`Computer DNS name attribute`, :guilabel:`DNS name` column of the built-in directory). It is used to verify computers whose host address is an IP address.
+
+Structural changes
+++++++++++++++++++
+
+* The QCA library is no longer used; all cryptographic functions use OpenSSL. Existing key files can be used unchanged.
+* The platform plugins have been integrated into the Veyon core library.
+* The new program ``veyon-capture-helper`` is installed on Linux. The D-Bus service file ``io.veyon.veyon-server.service`` has been removed.
+* The Veyon Service listens at the enrollment port 11010 (TCP) on the computer that acts as certificate authority. On Windows a firewall exception for the Veyon Service is added automatically on this computer when the certificate authority is set up (if :guilabel:`Enable firewall exception` is enabled); on Linux the port has to be opened manually on this computer only.
+* The feature manager port 11300 is no longer used.
+
+.. _UpgradeTo412:
+
+Upgrading to Veyon 4.12
++++++++++++++++++++++++
+
+Compatibility
+    The following table shows which combinations work during the upgrade:
+
+    .. list-table::
+       :header-rows: 1
+       :widths: 25 75
+
+       * - Veyon Master → computer
+         - Result
+       * - 4.12 → 4.12
+         - Encrypted connection. As long as no trust anchor (pin or CA) is configured on the teacher computer, logon passwords are sent to all computers. Afterwards Veyon Master only connects to computers it can verify; computers that still present their self-signed certificate are shown with *Security problem*.
+       * - 4.12 → 4.11
+         - **Not possible.** The tile shows *No encrypted connection – update Veyon on this computer to 4.12*.
+       * - 4.11 → 4.12
+         - Works as before (unencrypted) as long as :guilabel:`Incoming connections (this computer)` is :guilabel:`Optional` (default). Logon authentication works only as long as no trust anchor is configured on the computer, :guilabel:`Log in` is refused. With :guilabel:`Required – TLS only` the computer refuses the connection.
+       * - 4.11 → 4.11
+         - Unchanged.
+
+    Demo mode follows the same rules: a demo started by Veyon Master 4.12 can't include computers running 4.11.
+
+Recommended order
+    1. **Update all controlled computers first**, i.e. student computers, terminal servers, computers whose screen is shown in demo mode and all computers controlled via the WebAPI or ``veyon-cli feature``. Keep the default settings (:guilabel:`Incoming connections (this computer)`: :guilabel:`Optional`), so that Veyon Master 4.11 keeps working.
+    2. **Check for computers that haven't been updated.** On a computer running Veyon 4.12 run e.g. ``veyon-cli tls pins collect --dry-run "Room 1"`` for each location. Computers shown with ``no TLS`` run Veyon older than 4.12 or have TLS disabled; ``unreachable`` computers have to be checked again later; computers shown as ``unusable`` with the detail *temporary key (the computer has no host key)* run Veyon 4.12 without a host key (see :ref:`PlatformPtraceScope` and :ref:`SecurityConnectionStates`). Switched off computers can't be found this way: use the software inventory of your software distribution as the authoritative source.
+    3. **Update the teacher computers** and all systems which run Veyon Master, the WebAPI or ``veyon-cli feature``. Afterwards Veyon Master shows remaining computers with *No encrypted connection – update Veyon on this computer to 4.12* and counts them in the status bar.
+    4. **Set up connection security**: pin the keys of the computers or set up a CA and distribute the trust bundle (:ref:`GettingStarted`, :ref:`Security`).
+    5. **Require encryption**: once no Veyon Master 4.11 is left, set :guilabel:`Incoming connections (this computer)` to :guilabel:`Required – TLS only` on all computers, e.g. with :guilabel:`Harden (require verified TLS)…` (:ref:`SecurityHarden`). Make sure beforehand that no computer uses a temporary key: with :guilabel:`Required – TLS only` a Veyon Server without host key accepts no connections at all.
+
+Teacher computer upgraded too early
+    If a teacher computer has been upgraded before all controlled computers, Veyon Master can temporarily connect to computers running 4.11 by setting :guilabel:`Outgoing connections (Veyon Master)` to :guilabel:`Disabled` (``veyon-cli config set TLS/ClientMode Disabled``). All connections of this Veyon Master are then unencrypted as in Veyon 4.11 and :guilabel:`Log in` is unavailable. If pins or a CA certificate are configured on this teacher computer, logon passwords are not sent over these connections (*Password not sent*), and computers with a pinned key are not accessed at all (``downgrade-suspected``). Restore the default once all computers have been upgraded.
+
+Computers that can't run Veyon 4.12
+    Computers whose operating system isn't supported by Veyon 4.12 any longer (e.g. Debian 11) can only be controlled by Veyon Master 4.11 or by Veyon Master 4.12 with :guilabel:`Outgoing connections (Veyon Master)` set to :guilabel:`Disabled`. Upgrading the operating system is recommended.
+
+Incoming connections set to Disabled
+    If :guilabel:`Incoming connections (this computer)` is set to :guilabel:`Disabled` on computers, Veyon Master 4.12 can only connect to them with :guilabel:`Outgoing connections (Veyon Master)` set to :guilabel:`Disabled` as well.
+
+Migration of passwords
+    On the first start of the Veyon Service, and whenever Veyon Configurator or ``veyon-cli`` runs with administrator privileges, passwords stored in the configuration by earlier versions (e.g. ``LDAP/BindPassword``) are moved into the secret store. Before the first migration the complete configuration is saved as backup in the secret store. Configuration files, exports and group policies of earlier versions still contain these passwords in a form which can be decrypted with the public default key. Therefore:
+
+    * change the LDAP bind password and other migrated passwords after the upgrade,
+    * remove the password values from group policies, configuration templates and old exports,
+    * distribute the new passwords with ``veyon-cli config export --include-secrets`` / ``import --include-secrets`` (see :ref:`LDAPCredentials`).
+
+    Importing a configuration file with old password values replaces the stored secrets and prints a warning.
+
+Logon authentication and Log in
+    With the default rule :guilabel:`Automatic – until connection security is set up` logon passwords are sent over encrypted connections without verified identity until a trust anchor is configured. Set up connection security before relying on logon authentication. The feature :guilabel:`Log in` only works with verified connections (or encrypted connections without trust anchor), never with unencrypted connections or temporary keys.
+
+Downgrading to Veyon 4.11
+    Veyon 4.11 can't read the secret store. Before installing Veyon 4.11 again, write the backup of the configuration before the migration to a file with ``veyon-cli config export-premigration <FILE>`` and import it with ``veyon-cli config import <FILE>`` after the downgrade. Delete the file afterwards, since it contains the passwords in a readable form. Settings changed after the upgrade are not included.
+
+Log files
+    The log files of the Veyon Service and the Veyon Server are written to new locations (:ref:`RefLogFileDirectory`). Old log files in :file:`/tmp`, :file:`C:\\Windows\\SystemTemp` or :file:`C:\\Windows\\Temp` can be deleted.
+
+Add-ons
+    As before, add-ons have to be updated together with Veyon. The Entra ID connector stores its client secret and certificate key in the secret store as well (:ref:`EntraIdConnector`).
+
+Configuration changes
++++++++++++++++++++++
+
+No configuration keys have been renamed in Veyon 4.12. The following configuration keys have been added; all of them are described in section :ref:`RefConnectionSecurity` and :ref:`RefDirectoryAccess`:
+
+.. list-table::
+  :widths: auto
+  :header-rows: 1
+
+  * - Key
+    - Default
+
+  * - ``TLS/ServerMode``
+    - ``Optional``
+
+  * - ``TLS/ClientMode``
+    - ``Prefer``
+
+  * - ``TLS/AllowCredentialsOverUnverifiedChannel``
+    - ``Auto``
+
+  * - ``TLS/CaCertificate``, ``TLS/PinnedFingerprints``, ``TLS/RevokedSerials``, ``TLS/HostCertificateFile``
+    - (empty)
+
+  * - ``TLS/IpTargetPolicy``
+    - ``AcceptCaSignedWithHostname``
+
+  * - ``TLS/SniffTimeoutMs``
+    - ``200``
+
+  * - ``TLS/Enrollment/*``
+    - see :ref:`RefConnectionSecurity`
+
+  * - ``Network/ConnectionLimit/*``
+    - see :ref:`RefConnectionSecurity`
+
+  * - ``DirectoryBroker/Mode``
+    - ``Auto``
+
+  * - ``DirectoryBroker/Host``
+    - ``localhost``
+
+  * - ``LDAP/ComputerDnsNameAttribute``
+    - ``dNSHostName``
+
+  * - ``Core/SecretMigrationVersion``
+    - ``0`` (set by the migration)
+
+The values of ``LDAP/BindPassword`` and ``ExternalVncServer/Password`` are replaced by references to the secret store (e.g. ``secret:ldap/bindPassword``). ``veyon-cli config set`` asks for the values of such keys without displaying them. The default value of ``PipeWireVnc/PersistRestoreToken`` has been changed to ``true``; an explicitly configured ``false`` is kept. ``Network/FeatureWorkerManagerPort`` is no longer used.
+
 Veyon 4.11
 ----------
 
