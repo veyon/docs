@@ -5,8 +5,11 @@ Veyon Administrator Manual
 	:maxdepth: 2
 
 	introduction
+	getting-started
 	installation
 	configuration
+	architecture
+	security
 	access-control-rules
 	ldap
 	cli
