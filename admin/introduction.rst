@@ -8,9 +8,13 @@ This manual describes the installation and configuration of Veyon in a computer 
 
 In the following sections of this chapter you will find basic information about Veyon and its components which are of fundamental importance for putting Veyon into operation.
 
+Chapter :ref:`GettingStarted` guides you through a first complete setup, from the decisions before the installation to a classroom with verified connections. It links to the detailed chapters.
+
 Chapter :ref:`Installation` covers the installation of Veyon on a Windows or Linux computer. It also contains information on how to perform or implement an automated installation.
 
 Chapter :ref:`Configuration` explains how to configure and integrate Veyon using the graphical configuration tool, whereas the :ref:`ConfigurationReference` describes all available configuration settings and options in detail. Information and examples on how to connect Veyon to an LDAP or ActiveDirectory server can be found in chapter :ref:`LDAP`.
+
+Chapter :ref:`Architecture` describes how the Veyon components work together on a computer and in the network and how they are protected. Chapter :ref:`Security` explains connection encryption, the verification of computers with pinned keys or a certificate authority, the storage of secrets and what is logged.
 
 Veyon also has a command line interface (CLI) which can be used to modify the configuration, automate Veyon-related tasks and to use or control certain program features. All modules and commands of the command line tool are listed and explained in chapter :ref:`CommandLineInterface`.
 
@@ -50,12 +54,7 @@ Veyon basically consists of a master and a service component which realize the i
    :scale: 50 %
    :align: center
 
-In detail there are several software components that interact with each other in different ways:
-
-.. image:: images/architecture.png
-   :alt: Diagram of the Veyon components: Veyon Master accesses Veyon Service (VNC server, control server, feature manager), which starts Veyon Worker processes (demo server, tray icon); Veyon Configurator and Veyon Control configure all components
-   :scale: 50 %
-   :align: center
+In detail there are several software components that interact with each other in different ways. Chapter :ref:`Architecture` describes their processes, privileges and network connections in detail.
 
 .. index:: Veyon Master
 
@@ -65,17 +64,17 @@ Veyon Master
 .. index:: Veyon Service
 
 Veyon Service
-    A non-graphical service application which monitors user sessions on a computer and starts Veyon Server instances within these sessions. The service and its server subprocesses are required to run on all computers including teacher computers. If Veyon Server instances are started manually the Veyon Service is not required.
+    A non-graphical service application which monitors user sessions on a computer and starts Veyon Server instances within these sessions. The service and its server subprocesses are required to run on all computers including teacher computers. The service also stores keys and passwords securely, provides directory access to the other components and requests the certificate of the computer.
 
 .. index:: Veyon Server
 
 Veyon Server
-    A server application which provides access to a computer as well as control and application functions. In regular operation this program is started by the Veyon Service automatically and with elevated privileges so it can't be terminated by users.
+    A server application which provides access to a computer as well as control and application functions. In regular operation this program is started by the Veyon Service automatically and with elevated privileges so it can't be terminated by users. In Wayland sessions on Linux it runs as the logged on user, as screen capture requires this.
 
 .. index:: Veyon Worker
 
 Veyon Worker
-    A helper program started by the server to provide specific functions in an isolated environment or in the context of the currently logged-on user. Those specific functions include the tray icon, the demo server on the teacher computer and the demo client on the student computers.
+    A helper program started by the server to provide specific functions in an isolated environment or in the context of the currently logged-on user. Those specific functions include the demo server on the teacher computer, the demo client on the student computers, the screen lock and text messages.
 
 .. index:: Veyon Configurator, Configuration tool
 
@@ -92,14 +91,7 @@ Veyon CLI
 Veyon Authentication helper
     A small helper program on Linux which verifies usernames and passwords via PAM when :ref:`logon authentication <ConfLogonAuthentication>` is used. Starting with Veyon 4.11.5 it runs as a D-Bus-activated system service (see :ref:`PlatformLinux`).
 
+.. index:: Veyon Capture helper
 
-Network architecture
---------------------
-
-From a network perspective the following components and TCP ports are involved:
-
-.. image:: images/network-architecture.png
-   :alt: Diagram of the Veyon network architecture: Veyon Master connects to the core server of the Veyon Service on port 11100/TCP and to the LDAP/AD server on port 389/TCP; VNC server (11200/TCP), feature manager (11300/TCP) and demo server (11400/TCP) are internal components
-   :scale: 50 %
-   :align: center
-
+Veyon Capture helper
+    A helper program on Linux which captures the screen and injects input in Wayland sessions via the XDG desktop portal and PipeWire. It is started by Veyon Server and runs as the logged on user (see :ref:`PlatformWayland`).

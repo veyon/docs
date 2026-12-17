@@ -1,0 +1,34 @@
+// Veyon 4.12: network connections. Render: dot -Tpng -Gdpi=110 network.dot -o ../network-architecture.png
+digraph network {
+	graph [rankdir=LR, fontname="Helvetica", fontsize=12, nodesep=0.5, ranksep=1.1, pad=0.2];
+	node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#ffffff", color="#4a6fa5"];
+	edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+	subgraph cluster_teacher {
+		label="Teacher computer"; style="rounded,filled"; fillcolor="#eaf6ea"; color="#3d8b3d";
+		master [label="Veyon Master"];
+		tserver [label="Veyon Server\n+ Veyon Service"];
+	}
+
+	subgraph cluster_student {
+		label="Student computer (each)"; style="rounded,filled"; fillcolor="#eef3fa"; color="#4a6fa5";
+		sserver [label="Veyon Server\n:11100 (+ session offset)"];
+		sservice [label="Veyon Service\nenrollment client"];
+		democlient [label="Demo client"];
+	}
+
+	subgraph cluster_ca {
+		label="CA host (teacher or admin computer)"; style="rounded,filled"; fillcolor="#fff8e6"; color="#c08a00";
+		enroll [label="Enrollment server\nin Veyon Service\n:11010"];
+	}
+
+	demoserver [label="Demo server\n:11400 (+ session offset)\non the computer whose\nscreen is shown"];
+	directory [label="LDAP / AD\n:389 / :636", shape=cylinder, fillcolor="#f2ecf7", color="#7a4a9a"];
+
+	master -> sserver [label="RFB + Veyon protocol\nover TLS", color="#3d8b3d", fontcolor="#3d8b3d", penwidth=1.6];
+	master -> tserver [label="loopback, TLS\n(directory, demo window)"];
+	democlient -> demoserver [label="TLS, key pinned\nper demo"];
+	sservice -> enroll [label="HTTPS (TLS 1.3)\nenroll / renew", color="#c08a00", fontcolor="#c08a00"];
+	sservice -> directory [label="read-only bind"];
+	master -> sserver [label="Wake-on-LAN\nUDP broadcast :9", style=dashed];
+}

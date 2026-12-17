@@ -1,0 +1,33 @@
+// Veyon 4.12: processes on one computer. Render: dot -Tpng -Gdpi=110 processes.dot -o ../processes.png
+digraph processes {
+	graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.45, pad=0.2, newrank=true];
+	node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#ffffff", color="#4a6fa5"];
+	edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+	subgraph cluster_privileged {
+		label="Privileged (root / SYSTEM)"; style="rounded,filled"; fillcolor="#eef3fa"; color="#4a6fa5";
+		service [label="Veyon Service\n(one per computer)\nsecret store · directory broker\nenrollment client · CA (CA host only)"];
+	}
+
+	subgraph cluster_session {
+		label="One user session (repeated per session on multi-session hosts)"; style="rounded,filled"; fillcolor="#f7f7f7"; color="#888888";
+		server [label="Veyon Server\nroot (X11) · SYSTEM (Windows)\nsession user (Wayland)\nTLS · authentication · access control"];
+		vnc [label="VNC server\n(internal, loopback only)"];
+		capture [label="Capture helper\n(Wayland only, session user)", fillcolor="#fff8e6", color="#c08a00"];
+		sysworker [label="Managed workers\n(identity of the server)\ndemo server · demo client\nscreen lock · power control"];
+		userworker [label="Session workers\n(session user)\ntext message · file transfer\nprograms and websites"];
+	}
+
+	master [label="Veyon Master\n(teacher, unprivileged)", fillcolor="#eaf6ea", color="#3d8b3d"];
+	tools [label="Veyon Configurator / Veyon CLI\n(administrator)", fillcolor="#eaf6ea", color="#3d8b3d"];
+	directory [label="LDAP / AD / Entra ID", shape=cylinder, fillcolor="#f2ecf7", color="#7a4a9a"];
+
+	service -> server [label=" starts, local IPC\n (socket / named pipe)", dir=both];
+	server -> vnc [label=" loopback"];
+	server -> capture [label=" Unix socket", style=dashed];
+	server -> sysworker [label=" worker channel", dir=both];
+	server -> userworker [label=" worker channel", dir=both];
+	master -> server [label=" TCP 11100 (TLS)\n also to the own computer", color="#3d8b3d", fontcolor="#3d8b3d"];
+	tools -> service [label=" configuration,\n secret store", style=dashed];
+	service -> directory [label=" read-only account"];
+}
