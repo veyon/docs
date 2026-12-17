@@ -56,29 +56,40 @@ Some of the features described in the next sections switch the remote computers 
 Connection security
 ~~~~~~~~~~~~~~~~~~~
 
-Starting with Veyon 4.12 the connections to the computers are encrypted. A small symbol on each computer shows whether Veyon could verify that it is really connected to this computer. The tooltip of the computer shows the state in words:
+Starting with Veyon 4.12 the connections to the computers are encrypted. A small symbol in the upper right corner of each computer shows whether Veyon could verify that it is really connected to this computer. The tooltip of the computer shows the state in words:
 
-*encrypted, identity verified*
+|tls-verified| *encrypted, identity verified*
     Everything is fine.
 
-*encrypted, identity not verified* / *encrypted with a temporary key, identity not verifiable*
+|tls-unverified| *encrypted, identity not verified* / *encrypted with a temporary key, identity not verifiable*
     The connection is encrypted, but your administrator hasn't set up the connection security for this computer yet. All features can be used, :guilabel:`Log in` may be unavailable.
 
-*unencrypted*
+|tls-unencrypted| *unencrypted*
     The connection isn't encrypted because your administrator configured it that way.
 
 If there is a problem, a message is displayed on the computer:
 
-*Password not sent: identity of this computer not verified*
+|tls-no-tls| *Password not sent: identity of this computer not verified*
     Veyon didn't send your password to this computer for your protection. Please contact your administrator.
 
-*No encrypted connection – update Veyon on this computer to 4.12*
+|tls-no-tls| *No encrypted connection – update Veyon on this computer to 4.12*
     An older version of Veyon is installed on this computer. It can be used again as soon as your administrator has updated it.
 
-*Security problem – please contact your administrator*
+|tls-problem| *Security problem – please contact your administrator*
     Veyon couldn't verify that it is connected to the right computer, so it doesn't connect. Please tell your administrator which computer is affected and the code shown in the tooltip. There is nothing you can or should do yourself.
 
 The status bar shows how many computers are affected, e.g. *3 computers without verified identity, 1 without encryption support*. Clicking this entry shows only these computers.
+
+.. |tls-verified| image:: images/TlsIconVerified.png
+   :alt: green check mark
+.. |tls-unverified| image:: images/TlsIconUnverified.png
+   :alt: blue question mark
+.. |tls-unencrypted| image:: images/TlsIconUnencrypted.png
+   :alt: orange open lock
+.. |tls-no-tls| image:: images/TlsIconNoTls.png
+   :alt: red cross
+.. |tls-problem| image:: images/TlsIconProblem.png
+   :alt: red exclamation mark
 
 
 .. _IdentifyUsers:
