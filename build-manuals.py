@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import gettext
 
-version = '4.11.6'
+version = '4.12.0'
 
 builds = [
 	{ 'language': 'de', 'paper': 'a4paper', 'babel': 'ngerman' },
