@@ -3,6 +3,9 @@
 #
 import os
 
+import sphinx.environment.collectors.asset as asset_collector
+from sphinx.util.i18n import search_image_for_language
+
 
 # -- General configuration ------------------------------------------------
 
@@ -46,9 +49,22 @@ html_theme = 'sphinx_rtd_theme'
 
 html_static_path = ['_static']
 
+def search_image_with_english_fallback(filename, env):
+	# use the English image (e.g. user/images/en/) where an image hasn't been localized yet
+	found = search_image_for_language(filename, env)
+	if found == filename and env.config.language != 'en':
+		dirname, basename = os.path.split(filename)
+		english = os.path.join(dirname, 'en', basename)
+		if os.path.exists(env.relfn2path(english)[1]):
+			return english
+	return found
+
+
 def setup(app):
 	app.add_css_file("theme_overrides.css")
 	app.add_js_file("a11y.js")
+	# the image collector looks images up through this function only
+	asset_collector.search_image_for_language = search_image_with_english_fallback
 
 
 # -- Options for LaTeX output ---------------------------------------------
