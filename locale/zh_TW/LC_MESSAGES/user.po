@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Veyon 4.11.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 00:07+0100\n"
+"POT-Creation-Date: 2026-12-23 08:48+0100\n"
 "PO-Revision-Date: 2019-03-21 09:29+0000\n"
 "Last-Translator: Tobias Junghans, 2026\n"
 "Language-Team: Chinese (Taiwan) (https://app.transifex.com/veyon-solutions/teams/65452/zh_TW/)\n"
@@ -119,9 +119,19 @@ msgstr ""
 "如果您只想在單一電腦上啟用某項功能，請在監視器檢視中以滑鼠右鍵按一下該電腦，然後從內容功能表中選取所需的功能。內容功能表中的項目會根據作用中的功能動態顯示。"
 
 msgid ""
+"Context menu of a computer listing all features from \"Monitoring\" to "
+"\"Screenshot\""
+msgstr "電腦的內容功能表，列出從「監視」到「螢幕快照」的所有功能"
+
+msgid ""
 "You can also select multiple computers in the monitor view by drawing a "
 "selection rectangle with the mouse that includes all desired computers:"
 msgstr "您也可以在監視器檢視中用滑鼠拖曳出一個包含所有所需電腦的選取矩形，以選取多台電腦:"
+
+msgid ""
+"Monitor view in which two of four computers are selected by dragging a "
+"selection rectangle with the mouse"
+msgstr "監視器檢視，其中以滑鼠拖曳選取矩形選取了四部電腦中的兩部"
 
 msgid ""
 "Alternatively, you can press the :kbd:`Ctrl` key and add computers "
@@ -171,6 +181,102 @@ msgid ""
 msgstr ""
 "從 Veyon 4.11.3 開始，您的系統管理員可以將監視檢視設定為以模糊方式顯示螢幕內容，或完全不顯示 "
 "(僅顯示電腦圖示)。遠端檢視和遠端控制不受此設定影響。"
+
+msgid "Toolbar button \"Monitoring\""
+msgstr "工具列按鈕「監視」"
+
+msgid "Connection security"
+msgstr "連線安全性"
+
+msgid ""
+"Starting with Veyon 4.12 the connections to the computers are encrypted. A "
+"small symbol in the upper right corner of each computer shows whether Veyon "
+"could verify that it is really connected to this computer. The tooltip of the"
+" computer shows the state in words:"
+msgstr ""
+"從 Veyon 4.12 開始，與電腦的連線都會加密。每部電腦右上角的小符號會顯示 Veyon "
+"是否能驗證它確實連線到這部電腦。電腦的工具提示會以文字說明狀態:"
+
+msgid "|tls-verified| *encrypted, identity verified*"
+msgstr "|tls-verified| *已加密，身份已驗證*"
+
+msgid "lock with green check mark"
+msgstr "帶有綠色勾號的鎖"
+
+msgid "Everything is fine."
+msgstr "一切正常。"
+
+msgid ""
+"|tls-unverified| *encrypted, identity not verified* / *encrypted with a "
+"temporary key, identity not verifiable*"
+msgstr "|tls-unverified| *已加密，身份未驗證* / *以暫時金鑰加密，無法驗證身份*"
+
+msgid "lock with blue question mark"
+msgstr "帶有藍色問號的鎖"
+
+msgid ""
+"The connection is encrypted, but your administrator hasn't set up the "
+"connection security for this computer yet. All features can be used, "
+":guilabel:`Log in` may be unavailable."
+msgstr "連線已加密，但您的管理員尚未為這部電腦設定連線安全性。所有功能都可以使用，但 :guilabel:`登入` 可能無法使用。"
+
+msgid "|tls-unencrypted| *unencrypted*"
+msgstr "|tls-unencrypted| *未加密*"
+
+msgid "open orange lock"
+msgstr "打開的橘色鎖"
+
+msgid ""
+"The connection isn't encrypted because your administrator configured it that "
+"way."
+msgstr "連線未加密，因為您的管理員是這樣組態的。"
+
+msgid ""
+"If there is a problem, the computer shows a red symbol and its tooltip shows "
+"a message:"
+msgstr "如果發生問題，電腦會顯示紅色符號，其工具提示會顯示一則訊息:"
+
+msgid ""
+"|tls-no-tls| *Password not sent: identity of this computer not verified*"
+msgstr "|tls-no-tls| *未傳送密碼: 這部電腦的身份未經驗證*"
+
+msgid "red lock with cross"
+msgstr "帶有叉號的紅色鎖"
+
+msgid ""
+"Veyon didn't send your password to this computer for your protection. Please "
+"contact your administrator."
+msgstr "為了保護您，Veyon 沒有將您的密碼傳送到這部電腦。請聯絡您的管理員。"
+
+msgid ""
+"|tls-no-tls| *No encrypted connection – update Veyon on this computer to "
+"4.12*"
+msgstr "|tls-no-tls| *沒有加密連線 – 請將這部電腦上的 Veyon 更新至 4.12*"
+
+msgid ""
+"An older version of Veyon is installed on this computer. It can be used again"
+" as soon as your administrator has updated it."
+msgstr "這部電腦上安裝的是舊版的 Veyon。一旦您的管理員更新了它，就可以再次使用。"
+
+msgid "|tls-problem| *Security problem – please contact your administrator*"
+msgstr "|tls-problem| *安全性問題 – 請聯絡您的管理員*"
+
+msgid "red lock with exclamation mark"
+msgstr "帶有驚嘆號的紅色鎖"
+
+msgid ""
+"Veyon couldn't verify that it is connected to the right computer, so it "
+"doesn't connect. Please tell your administrator which computer is affected "
+"and the code shown in the tooltip. There is nothing you can or should do "
+"yourself."
+msgstr ""
+"Veyon 無法驗證它連線到的是正確的電腦，因此不會進行連線。請告訴您的管理員受影響的是哪部電腦，以及工具提示中顯示的代碼。您自己無法也不應該做任何處理。"
+
+msgid ""
+"The status bar shows how many computers are affected, e.g. *3 computer(s) "
+"without verified identity, 1 without encryption support*. Clicking this entry"
+" shows only these computers."
+msgstr "狀態列會顯示受影響的電腦數量，例如 *3 部電腦的身份未經驗證，1 部不支援加密*。按一下這個項目，就只會顯示這些電腦。"
 
 msgid "Identify users"
 msgstr "識別使用者"
@@ -234,6 +340,11 @@ msgid ""
 " the :guilabel:`Demo`:"
 msgstr "若要開始演示，您必須按下 :guilabel:`演示` 開啟演示功能表:"
 
+msgid ""
+"Menu of the \"Demo\" button with entries for sharing your own screen or the "
+"screen of the selected user, each in fullscreen mode or in a window"
+msgstr "「演示」按鈕的功能表，其中有以全螢幕模式或在視窗中共用您自己的螢幕或選取使用者螢幕的項目"
+
 msgid "Now click the desired item in the menu:"
 msgstr "現在按一下功能表中所需的項目:"
 
@@ -285,6 +396,15 @@ msgstr ""
 "會再次廣播所有螢幕。"
 
 msgid ""
+"Starting with Veyon 4.12 the demonstration is encrypted. Computers with an "
+"older version of Veyon can't take part. If the shared screen belongs to such "
+"a computer, the message *Demo not possible: … does not support encrypted "
+"connections. Please update Veyon on that computer to 4.12.* is displayed."
+msgstr ""
+"從 Veyon 4.12 開始，演示會加密。安裝舊版 Veyon 的電腦無法參與。如果共用的螢幕屬於這樣的電腦，會顯示訊息 *無法進行演示: … "
+"不支援加密連線。請將該電腦上的 Veyon 更新至 4.12。*"
+
+msgid ""
 "If you want to leave the demonstration mode again, simply press the button "
 "again or click on the :guilabel:`Monitoring` button to switch back to "
 "monitoring mode globally. The context menu can also be used to stop the "
@@ -307,6 +427,9 @@ msgstr ""
 
 msgid "Press the :guilabel:`Lock` button to lock all displayed computers:"
 msgstr "按下 :guilabel:`鎖定` 按鈕鎖定所有顯示的電腦"
+
+msgid "Toolbar button \"Lock\""
+msgstr "工具列按鈕「鎖定」"
 
 msgid ""
 "If you want to unlock the screens, simply press the button again or click the"
@@ -362,6 +485,9 @@ msgid ""
 "toolbar open a remote access window for each selected computer:"
 msgstr "工具列中的 :guilabel:`遠端檢視` 和 :guilabel:`遠端控制` 按鈕會為每台選取的電腦開啟一個遠端存取視窗:"
 
+msgid "Toolbar buttons \"Remote view\" and \"Remote control\""
+msgstr "工具列按鈕「遠端檢視」和「遠端控制」"
+
 msgid ""
 "If you want to access a computer that does not appear in the monitor view, "
 "make sure that no computer is selected and press one of these buttons. A "
@@ -370,8 +496,18 @@ msgid ""
 msgstr ""
 "如果您想存取未出現在監視器檢視中的電腦，請確保未選取任何電腦，然後按下其中一個按鈕。隨即會開啟一個對話方塊，詢問要存取之電腦的主機名稱或 IP 位址:"
 
+msgid ""
+"Dialog \"Remote access\" with an input field for the hostname or IP address "
+"of the computer to access"
+msgstr "「遠端存取」對話方塊，其中有用於輸入要存取電腦的主機名稱或 IP 位址的輸入欄位"
+
 msgid "Afterwards a new window opens with the remote access view:"
 msgstr "之後，開啟一個含有遠端存取檢視的新視窗:"
+
+msgid ""
+"Remote access window with a toolbar containing the buttons \"Send shortcut\","
+" \"View only\", \"Screenshot\", \"Fullscreen\" and \"Exit\""
+msgstr "遠端存取視窗，其工具列包含「傳送快速鍵」、「只有檢視」、「螢幕快照」、「全螢幕」和「結束」按鈕"
 
 msgid ""
 "The remote screen is then displayed within a few seconds and updated in real "
@@ -404,6 +540,11 @@ msgstr ""
 "模式，您的按鍵、滑鼠移動和點按都會傳送到遠端電腦，讓您可以照常操作它。不過，視作業系統而定，某些特殊按鍵或快速鍵 (例如 "
 ":kbd:`Ctrl+Alt+Del`) 無法直接使用。如果您想使用這些快速鍵，可以使用 :guilabel:`傳送快速鍵` "
 "按鈕。按一下此按鈕會開啟一個功能表，您可以在其中選取所需的快速鍵:"
+
+msgid ""
+"Menu of the \"Send shortcut\" button listing key combinations such as "
+"Ctrl+Alt+Del and Alt+Tab"
+msgstr "「傳送快速鍵」按鈕的功能表，列出 Ctrl+Alt+Del 和 Alt+Tab 等組合鍵"
 
 msgid ""
 "If the menu was opened accidentally, it can also be closed again without "
@@ -467,6 +608,9 @@ msgstr ""
 ":guilabel:`開啟電源`、:guilabel:`重新開機` 和 :guilabel:`關閉電源` "
 "功能對於管理用途以及課程和考試的準備與後續工作都很有幫助。使用這些功能，您可以遠端開啟、重新啟動或關閉電腦。對應的按鈕位於工具列中:"
 
+msgid "Toolbar buttons \"Power on\", \"Reboot\" and \"Power down\""
+msgstr "工具列按鈕「開啟電源」、「重新開機」和「關閉電源」"
+
 msgid ""
 "Click the appropriate button to power on, restart, or shut down all displayed"
 " computers. If you want to use a feature for individual computers only, you "
@@ -480,6 +624,12 @@ msgid ""
 "be selected from a menu which opens when clicking the :guilabel:`Power down` "
 "button:"
 msgstr "Veyon 4.2 及更新版本提供了額外的關機選項。這些選項可以從按一下 :guilabel:`關閉電源` 按鈕時開啟的功能表中選取:"
+
+msgid ""
+"Menu of the \"Power down\" button with the entries \"Power down now\", "
+"\"Install updates and power down\", \"Power down after user confirmation\" "
+"and \"Power down after timeout\""
+msgstr "「關閉電源」按鈕的功能表，其中有「立即關閉電源」、「安裝更新並關閉電源」、「使用者確認後關閉電源」和「逾時後關閉電源」等項目"
 
 msgid "The following actions are available:"
 msgstr "以下動作可用:"
@@ -519,6 +669,11 @@ msgid ""
 msgstr "選取這個選項將開啟一個對話方塊視窗，您可以在其中設定電腦將關閉電源的時間:"
 
 msgid ""
+"Dialog \"Power down\" with input fields for the timeout in minutes and "
+"seconds"
+msgstr "「關閉電源」對話方塊，其中有以分鐘和秒為單位輸入逾時的欄位"
+
+msgid ""
 "Enter the timeout in minutes and seconds. After accepting the dialog a "
 "countdown window is displayed on all computers telling the users to save "
 "their work and close all applications."
@@ -551,10 +706,16 @@ msgid ""
 "this purpose:"
 msgstr ":guilabel:`登入` 功能允許在所有電腦上遠端登入特定使用者。工具列中有一個對應的按鈕可用於此目的:"
 
+msgid "Toolbar button \"Log in\""
+msgstr "工具列按鈕「登入」"
+
 msgid ""
 "After pressing the button, a dialog window opens in which you can enter the "
 "username and password to log in:"
 msgstr "按下按鈕後，會開啟一個對話視窗，您可以在其中輸入要登入的使用者名稱和密碼:"
+
+msgid "Dialog \"User login\" with fields for username and password"
+msgstr "「使用者登入」對話方塊，其中有使用者名稱和密碼欄位"
 
 msgid "Click on :guilabel:`OK` to log in the specified user."
 msgstr "按一下 :guilabel:`確定` 以登入指定的使用者。"
@@ -571,6 +732,18 @@ msgid ""
 msgstr "此功能只會在沒有使用者登入的電腦上啟用。為確保所有電腦的狀態一致，請考慮事先使用 :ref:`LogOffUsers` 功能。"
 
 msgid ""
+"Starting with Veyon 4.12 the password is only sent over encrypted connections"
+" and, once your administrator has set up connection security, only to "
+"computers whose identity Veyon could verify (see "
+":ref:`ConnectionSecurityIndicator`). For other computers the feature is "
+"unavailable; the tooltip names the reason, e.g. *Computer does not support "
+"encrypted connections* or *Computer has no host key (temporary key)*."
+msgstr ""
+"從 Veyon 4.12 開始，密碼只會透過加密連線傳送，而且一旦您的管理員設定了連線安全性，就只會傳送到 Veyon 能驗證其身份的電腦 (請參閱 "
+":ref:`ConnectionSecurityIndicator`)。對於其他電腦，此功能無法使用；工具提示會說明原因，例如 *電腦不支援加密連線* 或"
+" *電腦沒有主機金鑰 (暫時金鑰)*。"
+
+msgid ""
 "A typical use case for this feature can be to prepare a course by logging in "
 "all computers and start programs or open websites in advance."
 msgstr "此功能的典型使用情境是在課前預先登入所有電腦並啟動程式或開啟網站，以準備課程。"
@@ -583,6 +756,9 @@ msgid ""
 "the previous section to control basic computer states. A corresponding button"
 " in the toolbar is available for this purpose:"
 msgstr ":guilabel:`登出` 功能補充了上一節所述控制電腦基本狀態的可能性。工具列中有一個對應的按鈕可用於此目的："
+
+msgid "Toolbar button \"Log off\""
+msgstr "工具列按鈕「登出」"
 
 msgid ""
 "Activate this button to log off all users from all displayed computers. If "
@@ -614,10 +790,16 @@ msgid ""
 msgstr ""
 "另一種與使用者互動的方式是向個別或所有課程參與者傳送文字訊息。文字訊息會以訊息視窗的形式顯示在電腦上。:guilabel:`文字訊息` 按鈕可用於此目的："
 
+msgid "Toolbar button \"Text message\""
+msgstr "工具列按鈕「文字訊息」"
+
 msgid ""
 "After pressing the button, a dialog window opens in which you can enter the "
 "message to be displayed:"
 msgstr "按下按鈕後，會開啟一個對話視窗，您可以在其中輸入要顯示的訊息："
+
+msgid "Dialog \"Send text message\" with a text field for the message"
+msgstr "「傳送文字訊息」對話方塊，其中有用於輸入訊息的文字欄位"
 
 msgid ""
 "Starting with Veyon 4.11.1, the dialog additionally contains the "
@@ -647,11 +829,19 @@ msgid ""
 " on the button shown:"
 msgstr "如果要在所有電腦上啟動特定程式，可以使用工具列中的 :guilabel:`啟動應用程式` 功能。為此，請按一下所示的按鈕："
 
+msgid "Toolbar button \"Run program\""
+msgstr "工具列按鈕「執行程式」"
+
 msgid ""
 "Depending on whether you added custom programs before or programs have been "
 "predefined by the administrator, a popup menu or a dialog window opens. In "
 "the former case all available programs are listed in the menu:"
 msgstr "視您之前是否已加入自訂程式或管理員是否已預先定義程式而定，會開啟彈出式功能表或對話視窗。在前一種情況下，所有可用的程式都會列在功能表中："
+
+msgid ""
+"Menu of the \"Run program\" button with predefined programs and the entry "
+"\"Custom program\""
+msgstr "「執行程式」按鈕的功能表，其中有預先定義的程式和「自訂程式」項目"
 
 msgid ""
 "Click the desired item to start the respective program on all computers. "
@@ -662,6 +852,11 @@ msgid ""
 msgstr ""
 "按一下所需的項目，即可在所有電腦上啟動相應的程式。或者，按一下最後一個項目 :guilabel:`自訂應用程式` "
 "以執行未列出的程式。這會開啟一個新的對話視窗，您可以在其中輸入要執行的程式名稱。多個程式可以分行輸入："
+
+msgid ""
+"Dialog \"Run programs\" with a text field for the programs to run, the "
+"checkbox \"Remember and add to program menu\" and the field \"Name\""
+msgstr "「執行程式」對話方塊，其中有用於輸入要執行程式的文字欄位、「記住並加入到程式功能表」核取方塊和「名稱」欄位"
 
 msgid ""
 "If you want to use the program again later, check :guilabel:`Remember and add"
@@ -711,11 +906,19 @@ msgid ""
 "button to do so:"
 msgstr "如果您希望所有學生開啟特定網站，可以讓該網站在所有電腦上自動開啟。請使用 :guilabel:`開啟網站` 按鈕："
 
+msgid "Toolbar button \"Open website\""
+msgstr "工具列按鈕「開啟網站」"
+
 msgid ""
 "Depending on whether you added custom websites before or websites have been "
 "predefined by the administrator, a popup menu or a dialog window opens. In "
 "the former case all available websites are listed in the menu:"
 msgstr "視您之前是否已加入自訂網站或管理員是否已預先定義網站而定，會開啟彈出式功能表或對話視窗。在前一種情況下，所有可用的網站都會列在功能表中："
+
+msgid ""
+"Menu of the \"Open website\" button with predefined websites and the entry "
+"\"Custom website\""
+msgstr "「開啟網站」按鈕的功能表，其中有預先定義的網站和「自訂網站」項目"
 
 msgid ""
 "Click the desired item to open the respective website on all computers. "
@@ -725,6 +928,11 @@ msgid ""
 msgstr ""
 "按一下所需的項目，即可在所有電腦上開啟相應的網站。或者，按一下最後一個項目 :guilabel:`自訂網站` "
 "以開啟未列出的網站。這會開啟一個新的對話視窗，您可以在其中輸入要開啟的網站位址："
+
+msgid ""
+"Dialog \"Open website\" with a field for the URL, the checkbox \"Remember and"
+" add to website menu\" and the field \"Name\""
+msgstr "「開啟網站」對話方塊，其中有 URL 欄位、「記住並加入到網站功能表」核取方塊和「名稱」欄位"
 
 msgid ""
 "If you want to open the website again later, check :guilabel:`Remember and "
@@ -765,9 +973,17 @@ msgstr ""
 "使用 :guilabel:`分發` 功能，您可以輕鬆地將檔案傳輸給所有學生，並可選擇在傳輸後開啟這些檔案。首先按一下 :guilabel:`分發` "
 "按鈕開啟檔案對話方塊，您可以在其中選取要傳輸的檔案："
 
+msgid "Toolbar button \"File transfer\""
+msgstr "工具列按鈕「檔案傳輸」"
+
 msgid ""
 "After selecting the desired files the actual file transfer dialog opens:"
 msgstr "選取所需的檔案後，會開啟實際的檔案傳輸對話方塊："
+
+msgid ""
+"Dialog \"File transfer\" with the transfer options and the list of files "
+"before the transfer is started"
+msgstr "傳輸開始前的「檔案傳輸」對話方塊，其中有傳輸選項和檔案清單"
 
 msgid ""
 "In this dialog further options can be chosen before starting the file "
@@ -839,6 +1055,11 @@ msgstr ""
 "選擇所需的選項後，按一下 :guilabel:`開始` "
 "按鈕開始檔案傳輸。視檔案大小和電腦數量而定，這可能需要一些時間。對話方塊底部會顯示一個表示整體進度的進度列。傳輸完成後，您可以按一下 "
 ":guilabel:`關閉` 按鈕結束："
+
+msgid ""
+"Dialog \"File transfer\" after the transfer has finished: all files are "
+"checked and the progress bar shows 100 %"
+msgstr "傳輸完成後的「檔案傳輸」對話方塊: 所有檔案都已勾選，進度列顯示 100 %"
 
 msgid "Collect files"
 msgstr "收集檔案"
@@ -940,6 +1161,9 @@ msgid ""
 msgstr ""
 "Veyon 可讓您將單一或所有電腦目前的螢幕內容儲存為影像檔案。按一下 :guilabel:`螢幕快照` 按鈕，即可對所有顯示的電腦觸發此功能："
 
+msgid "Toolbar button \"Screenshot\""
+msgstr "工具列按鈕「螢幕快照」"
+
 msgid ""
 "If you want to use this feature for individual computers only, you can select"
 " the respective computers and select the item :guilabel:`Screenshot` from the"
@@ -962,6 +1186,12 @@ msgstr "觀察"
 
 msgid "Computer overview"
 msgstr "電腦概述"
+
+msgid "Encryption"
+msgstr "加密"
+
+msgid "Security problem"
+msgstr "安全性問題"
 
 msgid "Guest session"
 msgstr "訪客工作階段"
@@ -1302,10 +1532,16 @@ msgstr "程式啟動和登入"
 msgid "The program is started via the start menu or a desktop icon:"
 msgstr "程式透過 [開始] 功能表或桌面圖示啟動:"
 
+msgid "Veyon Master desktop icon"
+msgstr "Veyon Master 桌面圖示"
+
 msgid ""
 "Depending on the system configuration you will be prompted for your username "
 "and your password:"
 msgstr "根據系統組態，系統將提示您輸入使用者名稱和密碼:"
+
+msgid "Veyon Logon dialog with fields for username and password"
+msgstr "Veyon 登入對話方塊，其中有使用者名稱和密碼欄位"
 
 msgid ""
 "Enter your username and password here or – if given – the credentials of a "
@@ -1323,6 +1559,11 @@ msgid ""
 "After the program start you will see the user interface with the toolbar (1),"
 " the monitor view (2) and the status bar with various controls (3):"
 msgstr "程式啟動後,您將看到帶有工具列 (1)、監視器檢視 (2) 和含有各種控制項狀態列的使用者介面 (3):"
+
+msgid ""
+"Veyon Master main window with the toolbar at the top (1), the monitor view in"
+" the middle (2) and the status bar at the bottom (3)"
+msgstr "Veyon Master 主視窗，頂端為工具列 (1)，中間為監視器檢視 (2)，底部為狀態列 (3)"
 
 msgid ""
 "The toolbar contains a number of buttons for activating different features. A"
@@ -1389,8 +1630,8 @@ msgstr ""
 "|powered-on|\\ "
 "（:guilabel:`只顯示開機的電腦`）按鈕會隱藏所有未開機、未連線或因其他原因無法存取的電腦。這樣就可以同時監視大量電腦或部分使用的教室，同時專注於實際已開機的電腦。"
 
-msgid "powered-on"
-msgstr "powered-on"
+msgid "Icon: power symbol"
+msgstr "圖示: 電源符號"
 
 msgid ""
 "The |logged-on-users| (:guilabel:`Only show computers with logged on users`) "
@@ -1401,8 +1642,8 @@ msgstr ""
 "|logged-on-users|\\ "
 "（:guilabel:`只顯示已登入使用者的電腦`）按鈕會隱藏所有沒有使用者登入的電腦。這樣就可以同時監視大量電腦或部分使用的教室，同時專注於實際使用中的電腦。"
 
-msgid "logged-on-users"
-msgstr "logged-on-users"
+msgid "Icon: two persons"
+msgstr "圖示: 兩個人"
 
 msgid ""
 "Use the slider to control the size of the computer screens displayed. When "
@@ -1416,8 +1657,8 @@ msgstr ""
 "使用滑桿可控制顯示的電腦螢幕大小。按住 :kbd:`Ctrl` 鍵時，也可以使用滑鼠滾輪變更大小。如果其右側的 |zoom-fit-best|\\ "
 "（:guilabel:`自動調整電腦圖示的大小`）按鈕已啟用，則大小會自動調整，使所有顯示的電腦都能容納在監視器檢視中，例如在加入或隱藏電腦或視窗大小變更時。再次停用此按鈕即可手動設定大小。"
 
-msgid "zoom-fit-best"
-msgstr "zoom-fit-best"
+msgid "Icon: square with arrows pointing in all four directions"
+msgstr "圖示: 帶有指向四個方向箭頭的方塊"
 
 msgid ""
 "It is also possible to use a custom computer arrangement, e.g. to represent "
@@ -1434,11 +1675,11 @@ msgstr ""
 " |align-grid|\\ （:guilabel:`將電腦對齊格線`）按鈕。如果您想再次使用已排序的標準排列，只需再次停用 |exchange-"
 "positions-zorder| 按鈕即可。"
 
-msgid "exchange-positions-zorder"
-msgstr "exchange-positions-zorder"
+msgid "Icon: two squares swapping positions"
+msgstr "圖示: 兩個互換位置的方塊"
 
-msgid "align-grid"
-msgstr "align-grid"
+msgid "Icon: four squares aligned to a grid"
+msgstr "圖示: 排列成網格的四個方塊"
 
 msgid ""
 "If you press and hold the |exchange-positions-zorder| button, a menu with the"
@@ -1457,8 +1698,8 @@ msgid ""
 msgstr ""
 "|help-about| 按鈕（:guilabel:`關於`）會開啟一個對話方塊，其中包含 Veyon 的相關資訊，例如版本、製造商和授權條款。"
 
-msgid "help-about"
-msgstr "help-about"
+msgid "Icon: letter i in a circle"
+msgstr "圖示: 圓圈中的字母 i"
 
 msgid "Toolbar"
 msgstr "工具列"
@@ -1468,6 +1709,11 @@ msgid ""
 "on either a free section or a button opens a context menu with several "
 "entries:"
 msgstr "您可以自訂工具列的外觀和行為。在空白區域或按鈕上按一下滑鼠右鍵，會開啟包含數個項目的內容功能表："
+
+msgid ""
+"Toolbar context menu with the entries \"Disable tooltips\" and \"Show icons "
+"only\""
+msgstr "工具列的內容功能表，其中有「停用工具提示」和「只顯示圖示」項目"
 
 msgid ""
 "If you click the entry :guilabel:`Disable tooltips` no tooltips will be "
@@ -1512,6 +1758,11 @@ msgstr ""
 "面板頂端的搜尋欄位（:guilabel:`搜尋電腦`）可讓您快速尋找位置和電腦。清單隨後只會顯示包含搜尋字詞的項目。視系統組態而定，搜尋欄位可能會被隱藏。"
 
 msgid ""
+"Computer select panel with a tree of rooms and computers on the left, next to"
+" the monitor view showing the screens of the selected computers"
+msgstr "電腦選取面板，左側為教室和電腦的樹狀結構，旁邊是顯示所選電腦螢幕的監視器檢視"
+
+msgid ""
 "With the :guilabel:`Save computer/user list` button you can save the list of "
 "computers and logged in users in a CSV file. Typical use cases for this are "
 "subsequent presence checks or IT-based exams."
@@ -1527,6 +1778,9 @@ msgid ""
 msgstr ""
 "視系統組態而定，也可以使用 :guilabel:`加入位置` "
 "按鈕。這可讓您將更多電腦位置加入檢視中。按一下此按鈕會開啟一個對話方塊，您可以在其中看到所有可用的位置："
+
+msgid "Dialog \"Select location\" with a search filter and a list of rooms"
+msgstr "「選取位置」對話方塊，其中有搜尋篩選器和教室清單"
 
 msgid ""
 "You can filter the list using the input field, i.e. enter a search term. The "
@@ -1561,6 +1815,12 @@ msgid ""
 msgstr ""
 "使用螢幕快照管理面板，您可以檢視和刪除所有擷取的螢幕快照。有關如何擷取螢幕快照的資訊，請參閱 :ref:`程式功能 <ProgramFeatures>` "
 "一章中的 :ref:`螢幕快照 <FeatureScreenshot>` 一節。"
+
+msgid ""
+"Screenshots panel with a list of screenshots, a preview of the selected "
+"screenshot, its user, date, time and computer, and the buttons \"Show\" and "
+"\"Delete\""
+msgstr "螢幕快照面板，其中有螢幕快照清單、所選螢幕快照的預覽、其使用者、日期、時間和電腦，以及「顯示」和「刪除」按鈕"
 
 msgid ""
 "You can now select individual screenshots from the list. Details of the "
@@ -1649,3 +1909,21 @@ msgstr "投影片"
 
 msgid "Spotlight"
 msgstr "聚光燈"
+
+#~ msgid "powered-on"
+#~ msgstr "powered-on"
+
+#~ msgid "logged-on-users"
+#~ msgstr "logged-on-users"
+
+#~ msgid "zoom-fit-best"
+#~ msgstr "zoom-fit-best"
+
+#~ msgid "exchange-positions-zorder"
+#~ msgstr "exchange-positions-zorder"
+
+#~ msgid "align-grid"
+#~ msgstr "align-grid"
+
+#~ msgid "help-about"
+#~ msgstr "help-about"
