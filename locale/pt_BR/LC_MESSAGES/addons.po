@@ -880,7 +880,7 @@ msgid ""
 msgstr ""
 "Após a conclusão da instalação, você verá algumas novas páginas de "
 "configuração no programa Veyon Configurator. Uma delas se chama "
-":guilabel:`Conector ID de entrada` e permite configurar o complemento:"
+":guilabel:`Entra ID Connector` e permite configurar o complemento:"
 
 msgid ""
 "Veyon Configurator page \"Entra ID Connector\" with the sections \"Basic "

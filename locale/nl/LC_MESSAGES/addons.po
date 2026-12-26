@@ -839,7 +839,7 @@ msgstr ""
 "en alle andere Veyon-programmaonderdelen."
 
 msgid "Entra ID Connector"
-msgstr "ID Connector invoeren"
+msgstr "Entra ID Connector"
 
 msgid ""
 "The Veyon Entra ID Connector add-on extends Veyon Master to read devices and "

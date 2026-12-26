@@ -852,7 +852,7 @@ msgstr ""
 " altri componenti del programma Veyon."
 
 msgid "Entra ID Connector"
-msgstr "ID connettore Entra"
+msgstr "Entra ID Connector"
 
 msgid ""
 "The Veyon Entra ID Connector add-on extends Veyon Master to read devices and "
@@ -1427,7 +1427,7 @@ msgid ""
 "the devices read from Entra ID, a suitable mapping mode needs to be chosen:"
 msgstr ""
 "In Veyon tutti i computer sono raggruppati in posizioni (stanze). Per "
-"raggruppare correttamente i dispositivi letti dall'ID Entra, è necessario "
+"raggruppare correttamente i dispositivi letti da Entra ID, è necessario "
 "scegliere una modalità di mappatura adatta:"
 
 msgid "Use device groups"
