@@ -120,7 +120,7 @@ From a network perspective the following connections are involved:
     - Veyon Server. Veyon Master connects here to monitor and control the computer. TLS and unencrypted connections share this port: the server detects whether a client starts with TLS. Configurable via :ref:`RefVeyonServerPort`.
   * - 11400/TCP (+ session offset)
     - incoming on every computer whose screen is shown in a demo
-    - Demo server, usually on the teacher computer, on a student computer for :guilabel:`Share user screen`. The demo clients on the other computers connect here.
+    - Demo server, usually on the teacher computer, on a student computer for :guilabel:`Share selected user's screen in fullscreen mode` / :guilabel:`Share selected user's screen in a window`. The demo clients on the other computers connect here.
   * - 11010/TCP
     - incoming on the CA host only
     - Enrollment server: the Veyon Service of every computer requests and renews its certificate here (HTTPS, TLS 1.3). Configurable via ``TLS/Enrollment/Port``.

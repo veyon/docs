@@ -694,7 +694,7 @@ msgstr ""
 "Uverite se da je dodatak instaliran na učeničkom računaru u tačno istoj "
 "verziji kao Veyon i da je korisnik prijavljen. Računari koji su bili "
 "isključeni ili nisu bili povezani kada je čet pokrenut ne učestvuju u četu. "
-"Izaberite ih i ponovo kliknite na dugme :guilabel:`Čet`."
+"Izaberite ih i ponovo kliknite na dugme :guilabel:`Ćaskanje`."
 
 msgid "Messages of a computer are missing"
 msgstr "Nedostaju poruke jednog računara"

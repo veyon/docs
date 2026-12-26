@@ -905,12 +905,12 @@ Allow master to choose the destination directory
 Settings for collecting files
 +++++++++++++++++++++++++++++
 
-Starting with Veyon 4.10, settings for the new file collecting feature are available. Starting with Veyon 4.10.3 files are only collected from computers with a logged on user. Starting with Veyon 4.11.0 the source directory, a file pattern and the subfolder handling can additionally be specified for each collection in the :guilabel:`Collect files` dialog of Veyon Master; the settings below are used if these fields are left empty or set to :guilabel:`Default`. Starting with Veyon 4.11.5 files which could not be collected are listed in the dialog together with the reason.
+Starting with Veyon 4.10, settings for the new file collecting feature are available. Starting with Veyon 4.10.3 files are only collected from computers with a logged on user. Starting with Veyon 4.11.0 the source directory, a file pattern and the subfolder handling can additionally be specified for each collection in the :guilabel:`Collect` dialog of Veyon Master; the settings below are used if these fields are left empty or set to :guilabel:`Default`. Starting with Veyon 4.11.5 files which could not be collected are listed in the dialog together with the reason.
 
 .. important:: The first three options are effective on the client side only. Make sure to adjust them on student devices or in the configuration file which is deployed to these devies.
 
 Source directory (remote)
-    When the :guilabel:`Collect files` feature is executed on the master device, files will be collected from the specified directory for each remote computer.
+    When the :guilabel:`Collect` feature is executed on the master device, files will be collected from the specified directory for each remote computer.
 
     **Default:** ``%DOCUMENTS%``
 

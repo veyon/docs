@@ -861,7 +861,7 @@ msgid ""
 msgstr ""
 "Kurulum tamamlandıktan sonra, Veyon Configurator programında bazı yeni "
 "yapılandırma sayfaları göreceksiniz. Bunlardan biri :guilabel:`Entra ID "
-"Connector` olarak adlandırılır ve eklentiyi kurmanıza olanak tanır:"
+"Bağlantısı` olarak adlandırılır ve eklentiyi kurmanıza olanak tanır:"
 
 msgid ""
 "Veyon Configurator page \"Entra ID Connector\" with the sections \"Basic "

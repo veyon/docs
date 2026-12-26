@@ -1367,7 +1367,7 @@ msgstr ""
 "pradėtumėte failų perkėlimą. Atsižvelgiant į failų dydį ir kompiuterių "
 "skaičių, tai gali užtrukti. Dialogo lango apačioje rodoma bendros eigos "
 "juosta. Baigus visus perkėlimus, galite spustelėti mygtuką "
-":guilabel:`Užverti`:"
+":guilabel:`Uždaryti`:"
 
 msgid ""
 "Dialog \"File transfer\" after the transfer has finished: all files are "

@@ -401,7 +401,7 @@ msgstr ""
 "Če naprave ni mogoče utišati ali onemogočiti, v dnevniških datotekah storitve"
 " Veyon Service in strežnika Veyon Server na zadevnem računalniku učenca "
 "preverite, ali vsebujejo opozorila. Za podrobnejše informacije nastavite "
-"raven beleženja na :guilabel:`Razhroščevanje sporočil in vsega ostalega` "
+"raven beleženja na :guilabel:`Sporočila za razhroščevanje in vse ostalo` "
 "(glejte :ref:`RefLogLevel`). V sistemu Windows se vsako opozorilo zabeleži le"
 " enkrat, čeprav se stanje uveljavlja večkrat."
 
